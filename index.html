@@ -283,10 +283,11 @@ const CI=['Trabalho','Freelance','Extras','Empresa','Vendas','Serviços','Invest
 const PAY=['Pix','Cartão de crédito','Cartão de débito','Boleto','Dinheiro','Transferência'];
 /* Regras de transação: cancelada não conta; reembolso repõe saldo e abate gasto, sem virar faturamento */
 const CANC='Cancelada / Erro',REFL='Reembolso / Estorno',ACC=['Pix','Cartão de débito','Dinheiro','Transferência','Boleto'];
-const live=t=>t.status!=CANC,isRev=t=>t.type=='in'&&!t.isRefund&&live(t);
+const live=t=>t.status!=CANC,isInternal=t=>t.isInternal===true,isRev=t=>t.type=='in'&&!t.isRefund&&!isInternal(t)&&live(t),isExpense=t=>t.type=='out'&&!isInternal(t)&&live(t);
 const hashOf=t=>t.fp||fpOf(t.date,t.type,t.val,t.orig||t.name);
 const stamp=t=>{t.orig=t.orig||t.name;t.txHash=hashOf(t);return t};
-const balOf=a=>r2(sum(a.filter(t=>t.type=='in'&&t.status=='Recebido'))-sum(a.filter(t=>t.type=='out'&&t.status=='Pago'&&t.pay!='Cartão de crédito')));
+/* Saldo mantém todas as movimentações efetivas; transferências internas só se anulam quando os dois lados foram importados. */
+const balOf=a=>r2(sum(a.filter(t=>t.type=='in'&&t.status=='Recebido'&&live(t)))-sum(a.filter(t=>t.type=='out'&&t.status=='Pago'&&t.pay!='Cartão de crédito'&&live(t))));
 let SAVING=false,DUPOK='';
 /* devolve a mensagem que impede (ou pede confirmação para) salvar; '' = liberado */
 function checkTx(x,old){
@@ -353,7 +354,7 @@ function clean(d,info){const o={...blank(),...(d&&typeof d=='object'?d:{})};info
     (DATEF[k]||[]).forEach(f=>{if(r[f]===undefined||r[f]===null)r[f]='';else if(r[f]!==''&&!SDATE.test(String(r[f]))){r[f]='';info.fixed++}});
     (STRF[k]||[]).forEach(f=>{if(r[f]!==undefined&&typeof r[f]!='string')r[f]=String(r[f]??'')});
     if(k=='cards'&&!/^#[0-9a-fA-F]{3,8}$/.test(r.color||''))r.color='#8b5cf6';
-    if(k=='tx'){r.isRefund=r.type=='in'&&(r.isRefund===true||r.isRefund==='true');stamp(r)}
+    if(k=='tx'){r.isRefund=r.type=='in'&&(r.isRefund===true||r.isRefund==='true');r.isInternal=r.isInternal===true||r.isInternal==='true';stamp(r)}
     return r})});
   o.mg=Object.fromEntries(Object.entries(o.mg&&typeof o.mg=='object'&&!Array.isArray(o.mg)?o.mg:{}).map(([k,v])=>[k,num(v)]));if(!('def' in o.mg))o.mg.def=0;
   o.user=String(o.user||'Vitor').slice(0,60);o.ts=Number.isFinite(+o.ts)?+o.ts:0;return o}
@@ -404,7 +405,7 @@ async function retry(){if(!USER||!SB)return;if(!SYNCED)return enter(true);if(isD
 /* END SYNC */
 
 /* ===== CÁLCULOS ===== */
-function stats(){const n=new Date(),m=mk(n),pm=mk(new Date(n.getFullYear(),n.getMonth()-1,1)),F=S.tx.filter(isRev),O=S.tx.filter(t=>t.type=='out'&&live(t)),B=S.tx.filter(t=>t.isRefund&&t.status=='Recebido'),inM=(a,k)=>a.filter(t=>t.date.startsWith(k));
+function stats(){const n=new Date(),m=mk(n),pm=mk(new Date(n.getFullYear(),n.getMonth()-1,1)),F=S.tx.filter(isRev),O=S.tx.filter(isExpense),B=S.tx.filter(t=>t.isRefund&&t.status=='Recebido'),inM=(a,k)=>a.filter(t=>t.date.startsWith(k));
   const rev=sum(inM(F,m)),net=r2(sum(inM(O,m))-sum(inM(B,m)));
   return{m,rev,prev:sum(inM(F,pm)),exp:Math.max(0,net),res:r2(rev-net),bal:balOf(S.tx),goal:S.mg[m]??S.mg.def}}
 const debtSt=d=>d.total>0&&r2(d.total-d.paid)<=0?'Quitada':pd(d.due)<today()?'Atrasada':(pd(d.due)-today())/864e5<=7?'Próxima do vencimento':'Em dia';
@@ -458,15 +459,15 @@ SC.subs.v=o=>({name:nm(o),val:vpos(o.val),date:vdt(o.date)});
 SC.goals.v=o=>({name:nm(o),target:vpos(o.target,'Informe o valor objetivo.'),deadline:vdo(o.deadline)});
 /* ===== TRANSAÇÕES / LISTAS ===== */
 const coll=k=>['all','in','out'].includes(k)?'tx':k;
-const txCols=[['Data',x=>fd(x.date)],['Descrição',x=>esc(x.name)+(x.isRefund?' <span class="pill g">Reembolso</span>':'')+(x.party?`<br><span class="mu">${esc(x.party)}</span>`:'')],['Categoria',x=>esc(x.cat)]];
+const txCols=[['Data',x=>fd(x.date)],['Descrição',x=>esc(x.name)+(x.isRefund?' <span class="pill g">Reembolso</span>':'')+(x.isInternal?' <span class="pill">Transferência interna</span>':'')+(x.party?`<br><span class="mu">${esc(x.party)}</span>`:'')],['Categoria',x=>esc(x.cat)]];
 const LV={
   transacoes:{k:'all',t:'Transações',data:()=>S.tx,cats:[...new Set([...CI,...CO])],sts:['Pago','Recebido','Pendente',CANC],date:1,
     cols:[...txCols,['Tipo',x=>x.type=='in'?'<span class="pill g">Entrada</span>':'<span class="pill r">Saída</span>'],['Valor',x=>mon(x.val,x.type=='in'?'g':'r')],['Status',x=>pill(x.status)]],
-    stat:r=>{const e=sum(r.filter(x=>x.type=='in'&&live(x))),s=sum(r.filter(x=>x.type=='out'&&live(x)));const rs=r2(e-s);return[['Entradas',money(e),'g'],['Saídas',money(s),'r'],['Resultado',money(rs),rs>=0?'g':'r']]}},
-  faturamento:{k:'in',t:'Faturamento',data:()=>S.tx.filter(x=>x.type=='in'&&!x.isRefund),cats:CI,sts:['Recebido','Pendente',CANC],date:1,
+    stat:r=>{const e=sum(r.filter(isRev)),s=sum(r.filter(isExpense));const rs=r2(e-s);return[['Receitas',money(e),'g'],['Despesas',money(s),'r'],['Resultado operacional',money(rs),rs>=0?'g':'r']]}},
+  faturamento:{k:'in',t:'Faturamento',data:()=>S.tx.filter(isRev),cats:CI,sts:['Recebido','Pendente',CANC],date:1,
     cols:[...txCols,['Valor',x=>mon(x.val,'g')],['Status',x=>pill(x.status)]],
     stat:r=>{const m=stats().m;r=r.filter(live);return[['Faturamento no filtro',money(sum(r)),'g'],['Faturamento do mês atual',money(sum(r.filter(x=>x.date.startsWith(m))))],['Pendente',money(sum(r.filter(x=>x.status=='Pendente'))),'y']]}},
-  despesas:{k:'out',t:'Despesas',data:()=>S.tx.filter(x=>x.type=='out'),cats:CO,sts:['Pago','Pendente',CANC],date:1,
+  despesas:{k:'out',t:'Despesas',data:()=>S.tx.filter(x=>x.type=='out'&&!isInternal(x)),cats:CO,sts:['Pago','Pendente',CANC],date:1,
     cols:[...txCols,['Pagamento',x=>esc(x.pay)],['Valor',x=>mon(x.val,'r')],['Status',x=>pill(x.status)]],
     stat:r=>[['Total no filtro',money(sum(r.filter(live))),'r'],['Pago',money(sum(r.filter(x=>x.status=='Pago')))],['Pendente',money(sum(r.filter(x=>x.status=='Pendente'))),'y']]},
   dividas:{k:'debts',t:'Dívidas',data:()=>S.debts,sts:['Em dia','Próxima do vencimento','Atrasada','Quitada'],st:debtSt,
@@ -535,7 +536,7 @@ function reports(){const m=stats().m;return{h:`<div class="top"><h1>Relatórios<
   <div class="grid g3"><div class="card"><span class="mu">Gastos recorrentes (mensal)</span><b class="big b">${money(sum(S.subs,monthly))}</b></div><div class="card"><span class="mu">Dívida restante</span><b class="big r">${money(sum(S.debts,d=>Math.max(0,d.total-d.paid)))}</b></div><div class="card"><span class="mu">Uso médio dos cartões</span><b class="big">${pct(sum(S.cards,c=>c.used),sum(S.cards,c=>c.limit)).toFixed(0)}%</b></div></div>
   <div class="grid g2e"><div class="card"><h3 id="r1t">Gastos por categoria</h3><div class="ch"><canvas id="r1"></canvas></div></div><div class="card"><h3>Faturamento × gastos mensais</h3><div class="ch"><canvas id="r2"></canvas></div></div>
   <div class="card"><h3>Evolução do saldo</h3><div class="ch"><canvas id="r3"></canvas></div></div><div class="card"><h3>Cartões e dívidas</h3>${S.cards.map(c=>`<div style="margin-bottom:10px">${esc(c.name)} <span class="mu">${pct(c.used,c.limit).toFixed(0)}%</span>${bar(pct(c.used,c.limit),usec(pct(c.used,c.limit)))}</div>`).join('')||'<p class="mu">Sem cartões.</p>'}${S.debts.map(d=>`<div style="margin-bottom:10px">${esc(d.name)} <span class="mu">${pct(d.paid,d.total).toFixed(0)}% pago</span>${bar(pct(d.paid,d.total),'var(--b)')}</div>`).join('')}</div></div>`,
-  after(){let o=S.tx.filter(t=>t.type=='out'&&live(t)&&t.date.startsWith(m)),per='mês atual';if(!o.length){o=S.tx.filter(t=>t.type=='out'&&live(t));per='todo o período — sem gastos neste mês'}$('#r1t').textContent='Gastos por categoria ('+per+')';const cat={};o.forEach(t=>cat[t.cat]=r2((cat[t.cat]||0)+t.val));
+  after(){let o=S.tx.filter(t=>isExpense(t)&&t.date.startsWith(m)),per='mês atual';if(!o.length){o=S.tx.filter(isExpense);per='todo o período — sem gastos neste mês'}$('#r1t').textContent='Gastos por categoria ('+per+')';const cat={};o.forEach(t=>cat[t.cat]=r2((cat[t.cat]||0)+t.val));
     chart('r1',{type:'doughnut',data:{labels:Object.keys(cat),datasets:[{data:Object.values(cat),backgroundColor:['#22C55E','#929AA3','#F04452','#f5c542','#2dd4bf','#7a8691','#86efac','#fb923c','#5eead4','#4b5563','#a3e635'],borderWidth:0}]},options:{plugins:{legend:{position:'right'}}}});
     const s=series('12');chart('r2',{type:'bar',data:{labels:s.lab,datasets:[{label:'Faturamento',data:s.a,backgroundColor:'#22C55Eaa',borderRadius:5},{label:'Gastos',data:s.b.map(v=>Math.max(0,v)),backgroundColor:'#F04452aa',borderRadius:5}]}});
     let acc=0;chart('r3',{type:'line',data:{labels:s.lab,datasets:[{label:'Saldo acumulado',data:s.c.map(v=>Math.max(0,acc+=v)),borderColor:'#F5F7F8',borderWidth:1.5,backgroundColor:'#F5F7F80d',pointRadius:0,pointHoverRadius:4,fill:true,tension:.35}]}})}}}
@@ -609,7 +610,8 @@ function parseExtrato(lines){const yr=+((lines.join(' ').match(/\b(20\d\d)\b/)||
     const U=nrm(l),ref=/ESTORN|REEMBOLS|DEVOL(UC|VID)|CANCELAMENTO/.test(U),fail=!ref&&/CANCELAD|\bERRO\b|FALH|NAO (FOI )?(REALIZAD|EFETIVAD|CONCLUID)|RECUSAD|REJEITAD|NEGAD/.test(U);
     const type=sec||(neg||L=='D'?'out':L=='C'?'in':ref?(/ENVIAD/.test(U)?'out':'in'):OUTK.test(name)?'out':INK.test(name)?'in':'in');
     const cat=type=='out'?(isMaree(name)?'Dívidas':(CATM.find(c=>c[0].test(name))||[])[1]||'Outros'):'Outros';
-    out.push({fail,isRefund:ref&&type=='in',date:cur,name:name.slice(0,80),val,type,cat,own:!!owner&&type=='in'&&name.toUpperCase().includes(owner),mar:isMaree(name)})}
+    const selfParty=!!owner&&name.toUpperCase().includes(owner)&&/PIX|TRANSFER|TED|DOC|ENVIO|RECEB|ENVIAD|RECEBID/.test(U);
+    out.push({fail,isRefund:ref&&type=='in',date:cur,name:name.slice(0,80),val,type,cat,own:selfParty,mar:isMaree(name)})}
   return linkRefunds(markDups(out))}
 function linkRefunds(rows){const used=new Set();
   rows.filter(r=>r.isRefund).forEach(r=>{const ok=o=>o.type=='out'&&!used.has(o)&&cents(o.val)==cents(r.val)&&o.date<=r.date&&(pd(r.date)-pd(o.date))/864e5<=60;
@@ -639,7 +641,7 @@ function doImport(){if(IMPORTING)return;const sel=[...document.querySelectorAll(
   const deb=(newM.length||old.length)?shopeeDebt(true):null;let sn=0,ss=0;
   if(deb)old.forEach(t=>{payShopee(t,deb);sn++;ss+=t.val});
   rows.forEach(x=>{const m=!!deb&&x.mar&&x.type=='out'&&!x.fail;
-    const t={id:uid(),type:x.type,name:x.name.trim(),party:'',cat:x.type=='in'?(CI.includes(x.cat)?x.cat:'Outros'):(CO.includes(x.cat)?x.cat:'Outros'),val:r2(x.val),date:x.date,pay:'Transferência',isRefund:x.type=='in'&&!!x.isRefund,status:x.fail?CANC:x.type=='in'?'Recebido':'Pago',note:'Importado do extrato PDF',orig:x.oname||x.name,fp:x.fp||fpOf(x.date,x.type,x.val,x.name)};
+    const t={id:uid(),type:x.type,name:x.name.trim(),party:'',cat:x.type=='in'?(CI.includes(x.cat)?x.cat:'Outros'):(CO.includes(x.cat)?x.cat:'Outros'),val:r2(x.val),date:x.date,pay:'Transferência',isRefund:x.type=='in'&&!!x.isRefund,isInternal:!!x.own,status:x.fail?CANC:x.type=='in'?'Recebido':'Pago',note:x.own?'Transferência entre contas próprias — não é receita nem despesa':'Importado do extrato PDF',orig:x.oname||x.name,fp:x.fp||fpOf(x.date,x.type,x.val,x.name)};
     if(m){payShopee(t,deb);sn++;ss+=t.val}S.tx.push(stamp(t))});
   save();closeM();IMPORTING=false;
   toast(`✓ ${rows.length} lançamento(s) importado(s)${SK?` · ${SK} duplicado(s) ignorado(s)`:''}`);
@@ -786,5 +788,6 @@ async function boot(){
 boot();
 
 </script>
+<!-- Monera Financy: versão revisada do motor financeiro; gerada sem alterar o arquivo original. -->
 </body>
 </html>
