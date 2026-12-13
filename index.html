@@ -512,7 +512,11 @@ function chart(id,cfg){const el=document.getElementById(id);if(!el)return;if(typ
 function series(r){const n=new Date(),keys=[],lab=[];let fn;
   if(r=='7'||r=='m'){const N=r=='7'?7:new Date(n.getFullYear(),n.getMonth()+1,0).getDate();for(let i=0;i<N;i++){const d=r=='7'?new Date(n.getFullYear(),n.getMonth(),n.getDate()-6+i):new Date(n.getFullYear(),n.getMonth(),i+1);keys.push(iso(d));lab.push(d.getDate()+'/'+(d.getMonth()+1))}fn=t=>t.date}
   else{const N=+r;for(let i=N-1;i>=0;i--){const d=new Date(n.getFullYear(),n.getMonth()-i,1);keys.push(mk(d));lab.push(MN[d.getMonth()])}fn=t=>t.date.slice(0,7)}
-  const a=keys.map(()=>0),b=keys.map(()=>0);S.tx.filter(live).forEach(t=>{const i=keys.indexOf(fn(t));if(i<0)return;if(t.isRefund){if(t.status=='Recebido')b[i]-=t.val}else(t.type=='in'?a:b)[i]+=t.val});return{lab,a,b,c:a.map((x,i)=>x-b[i])}}
+  /* O gráfico usa exatamente as mesmas regras dos cartões do dashboard:
+     receitas operacionais excluem estornos, transferências internas e canceladas;
+     despesas excluem transferências internas e canceladas; reembolsos recebidos
+     reduzem despesas, sem aparecer como faturamento. */
+  const a=keys.map(()=>0),b=keys.map(()=>0);S.tx.forEach(t=>{const i=keys.indexOf(fn(t));if(i<0)return;if(isRev(t))a[i]=r2(a[i]+t.val);else if(isExpense(t))b[i]=r2(b[i]+t.val);else if(t.isRefund&&t.status=='Recebido'&&live(t))b[i]=r2(b[i]-t.val)});return{lab,a,b,c:a.map((x,i)=>r2(x-b[i]))}}
 function drawDash(){const s=series(RG);document.querySelectorAll('[data-r]').forEach(b=>b.classList.toggle('on',b.dataset.r==RG));
   chart('c1',{type:'bar',data:{labels:s.lab,datasets:[{label:'Faturamento',data:s.a,backgroundColor:'#22C55Eaa',borderRadius:6},{label:'Gastos',data:s.b.map(v=>Math.max(0,v)),backgroundColor:'#F04452aa',borderRadius:6},{type:'line',label:'Resultado líquido',data:s.c,borderColor:'#F5F7F8',borderWidth:1.5,tension:.35,pointRadius:0,pointHoverRadius:4}]},options:{scales:{y:{ticks:{callback:v=>S.hide?'•••':v}}}}})}
 
