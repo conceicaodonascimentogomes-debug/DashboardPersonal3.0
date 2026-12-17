@@ -414,7 +414,7 @@ async function enter(quiet){const u=USER;KEY=KEYB+':'+u.id;S=load();SYNCED=false
 async function syncNow(){if(!USER||!SYNCED||PUSHING)return;const u=USER;
   try{const raw=await pull(u);if(USER!==u||!raw||raw===LASTSTR)return;const C=clean(JSON.parse(raw));
     if((C.ts||0)>(S.ts||0)){if(isDirty()){snapshot('antes de mesclar com a nuvem');S=mergeStates(S,C);cache();setDirty(true);push();toast('🔀 Alterações de outro aparelho foram mescladas')}else{S=C;LASTSTR=raw;cache()}render()}}catch(e){}}
-async function retry(){if(!USER||!SB)return;if(!SYNCED)return enter(true);if(isDirty())return push();return syncNow()}
+async function retry(){if(!USER||!SB)return;if(document.getElementById('billing-gate'))return;if(!SYNCED)return enter(true);if(isDirty())return push();return syncNow()}
 /* END SYNC */
 
 /* ===== CÁLCULOS ===== */
