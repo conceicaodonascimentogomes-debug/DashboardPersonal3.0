@@ -22,7 +22,7 @@ Deno.serve(async(req:Request)=>{
  const {data:active,error:activeErr}=await db.from("billing_orders").select("id,plan,current_period_end").eq("user_id",user.id).eq("status","active").gt("current_period_end",new Date().toISOString()).order("created_at",{ascending:false}).limit(1).maybeSingle();
  if(activeErr){console.error("Active order lookup failed",activeErr.message);return reply({error:"Could not check subscription"},500)}
  if(active)return reply({error:"An active subscription already exists",activePlan:active.plan},409);
- const cutoff=new Date(Date.now()-23*60*60*1000).toISOString();
+ const cutoff=new Date(Date.now()-25*60*1000).toISOString();
  const {data:pending,error:pendingErr}=await db.from("billing_orders").select("id,external_reference,asaas_checkout_url").eq("user_id",user.id).eq("plan",key).eq("status","pending").gt("created_at",cutoff).order("created_at",{ascending:false}).limit(1).maybeSingle();
  if(pendingErr){console.error("Pending order lookup failed",pendingErr.message);return reply({error:"Could not prepare checkout"},500)}
  let order:any=pending;
@@ -35,7 +35,7 @@ Deno.serve(async(req:Request)=>{
  const nextDue=new Date(Date.now()+24*60*60*1000);
  const date=nextDue.toISOString().replace("T"," ").slice(0,19);
  const payload={
-  billingTypes:["CREDIT_CARD"],chargeTypes:["RECURRENT"],minutesToExpire:1440,externalReference:order.external_reference,
+  billingTypes:["CREDIT_CARD"],chargeTypes:["RECURRENT"],minutesToExpire:30,externalReference:order.external_reference,
   callback:{successUrl:"https://dashboardpersonal30.vercel.app/?billing=processing",cancelUrl:"https://dashboardpersonal30.vercel.app/?billing=canceled",expiredUrl:"https://dashboardpersonal30.vercel.app/?billing=expired"},
   items:[{name:"Monera Financy - "+plan.label,description:key==="monthly"?"Assinatura mensal do Monera Financy":"Assinatura anual do Monera Financy",quantity:1,value:plan.amount}],
   subscription:{cycle:plan.cycle,nextDueDate:date}
