@@ -835,6 +835,12 @@ function showBillingGate(message){
           <button class="btn" data-billing-method="pix" style="height:52px">Pix</button>
         </div>
         <p class="mu" style="font-size:12px;margin-top:10px">No Pix, cada renovação gera uma nova cobrança. No cartão, a cobrança é automática.</p>
+        <div id="billing-pix-cpf-wrap" hidden style="margin-top:14px">
+          <label for="billing-pix-cpf" style="display:block;font-size:13px;margin-bottom:7px">CPF ou CNPJ do titular do pagamento</label>
+          <input id="billing-pix-cpf" type="text" inputmode="numeric" autocomplete="off" maxlength="18" placeholder="Digite somente os números" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--ln);border-radius:8px;background:var(--bg2);color:var(--tx)">
+          <p class="mu" style="font-size:11px;margin:7px 0">Esse dado é exigido pela Asaas para cadastrar o pagador. Ele será enviado diretamente à Asaas e não será salvo no Monera.</p>
+          <button class="btn pri" id="billing-pix-continue" style="width:100%;height:46px;margin-top:8px">Continuar com Pix</button>
+        </div>
       </div>
       <div id="billing-pix-result" hidden style="margin-top:18px;text-align:center">
         <p style="font-weight:700">Pague com Pix</p>
@@ -855,22 +861,23 @@ document.addEventListener('click',async e=>{
   const plan=e.target.closest('[data-billing-plan]');
   if(plan){SELECTED_BILLING_PLAN=plan.dataset.billingPlan;const m=$('#billing-methods');if(m)m.hidden=false;const r=$('#billing-pix-result');if(r)r.hidden=true;return}
   const method=e.target.closest('[data-billing-method]');
-  if(method){if(method.dataset.billingMethod==='card'){handlePlanCheckout(SELECTED_BILLING_PLAN);return}if(method.dataset.billingMethod==='pix'){await handlePixSubscription(SELECTED_BILLING_PLAN);return}}
+  if(method){if(method.dataset.billingMethod==='card'){handlePlanCheckout(SELECTED_BILLING_PLAN);return}if(method.dataset.billingMethod==='pix'){const wrap=$('#billing-pix-cpf-wrap');if(wrap)wrap.hidden=false;const input=$('#billing-pix-cpf');if(input)input.focus();return}}
+  if(e.target.closest('#billing-pix-continue')){const cpf=$('#billing-pix-cpf')?.value||'';await handlePixSubscription(SELECTED_BILLING_PLAN,cpf);return}
   if(e.target.closest('#billing-pix-copy-btn')){const field=$('#billing-pix-copy');if(field){field.select();try{await navigator.clipboard.writeText(field.value);toast('Código Pix copiado.')}catch{toast('Selecione e copie o código Pix.')}}return}
   if(e.target.closest('#billing-recheck')){start();return}
   if(e.target.closest('#billing-logout')){SB&&SB.auth.signOut();return}
 });
-async function handlePixSubscription(plan){
+async function handlePixSubscription(plan,cpfCnpj){
  if(PLAN_CHECKOUT_RUNNING||!SB||!USER||!['monthly','annual'].includes(plan))return;
  PLAN_CHECKOUT_RUNNING=true;toast('Preparando pagamento Pix…');
  try{
-  const {data,error}=await SB.functions.invoke('create-asaas-pix-subscription',{body:{plan}});
+  const {data,error}=await SB.functions.invoke('create-asaas-pix-subscription',{body:{plan,cpfCnpj}});
   if(error)throw error;
   if(data?.pending){toast(data.message||'Aguardando geração da cobrança Pix.');return}
   if(data?.ok===false)throw new Error(data.error||'Não foi possível preparar o pagamento.');
   if(!data?.payload&&!data?.encodedImage&&!data?.invoiceUrl)throw new Error(data?.error||'A Asaas não retornou a cobrança.');
   const result=$('#billing-pix-result'),qr=$('#billing-pix-qr'),copy=$('#billing-pix-copy'),invoice=$('#billing-pix-invoice'),copyBtn=$('#billing-pix-copy-btn');
-  const boletoPix=data.paymentMethod==='PIX_VIA_BOLETO';
+  const boletoPix=false;
   if(qr)qr.innerHTML=data.encodedImage?'<img alt="QR Code Pix" style="width:100%;height:auto" src="data:image/png;base64,'+data.encodedImage+'">':(boletoPix?'<p style="padding:12px;border:1px solid var(--ln);border-radius:8px">A Asaas gera a cobrança recorrente como boleto com QR Code Pix. Abra a fatura para pagar usando Pix ou boleto.</p>':'');
   if(copy)copy.value=data.payload||'';
   if(copy)copy.hidden=!data.payload;
@@ -879,7 +886,8 @@ async function handlePixSubscription(plan){
   const heading=$('#billing-pix-result p');if(heading&&boletoPix)heading.textContent='Pagamento por Pix';
   if(result)result.hidden=false;
   const methods=$('#billing-methods');if(methods)methods.hidden=true;
-  toast(boletoPix?'Cobrança pronta. Abra a fatura para pagar com Pix.':'QR Code Pix gerado.');
+  const cpfWrap=$('#billing-pix-cpf-wrap');if(cpfWrap)cpfWrap.hidden=true;
+  toast('QR Code Pix gerado.');
  }catch(error){console.error('Erro ao preparar Pix',error);toast((error&&error.message)||'Não foi possível gerar o Pix.')}
  finally{PLAN_CHECKOUT_RUNNING=false}
 }
