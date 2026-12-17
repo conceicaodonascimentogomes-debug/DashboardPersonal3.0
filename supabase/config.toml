@@ -1,0 +1,7 @@
+project_id = "mdfjvwjqtbmtxictksnw"
+
+[functions.create-asaas-checkout]
+verify_jwt = false
+
+[functions.asaas-webhook]
+verify_jwt = false
