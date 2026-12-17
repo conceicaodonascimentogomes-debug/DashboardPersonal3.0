@@ -789,16 +789,77 @@ async function submitLogin(e){e.preventDefault();if(!SB)return;const f=new FormD
   LMSG=err?['err',loginErr(err)]:info?['ok',info]:null;drawLogin()}
 const two2=()=>LM=='up'||LM=='recover';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lm]');if(b){LM=b.dataset.lm;LMSG=null;drawLogin()}});
-function start(){
+let BILLING_CHECKING=false;
+async function refreshBillingAccess(){
+  if(!SB||!USER)return {active:false,error:'Sessão não autenticada.'};
+  BILLING_CHECKING=true;
+  try{
+    const {data,error}=await SB.functions.invoke('check-asaas-access',{body:{}});
+    if(error)throw error;
+    if(!data||typeof data.active!=='boolean')throw new Error('Resposta inválida ao verificar assinatura.');
+    return {active:data.active,data};
+  }catch(error){
+    console.error('Falha ao verificar assinatura',error);
+    return {active:false,error:'Não foi possível confirmar sua assinatura agora. Verifique sua conexão e tente novamente.'};
+  }finally{BILLING_CHECKING=false}
+}
+function hideBillingGate(){
+  const gate=$('#billing-gate');if(gate)gate.remove();
+  const side=$('#side');if(side)side.style.display='';
+  const app=document.querySelector('.app');if(app)app.style.removeProperty('grid-template-columns');
+}
+function showBillingGate(message){
+  hideLogin();$('#lo').hidden=true;
+  const side=$('#side');if(side)side.style.display='none';
+  const app=document.querySelector('.app');if(app)app.style.gridTemplateColumns='1fr';
+  const params=new URLSearchParams(location.search),billing=params.get('billing');
+  const status=message||(billing==='processing'?'Pagamento recebido pelo checkout. Estamos aguardando a confirmação segura da Asaas.':billing==='canceled'?'O checkout foi cancelado. Seu acesso continua bloqueado até a confirmação do pagamento.':billing==='expired'?'O checkout expirou. Escolha um plano para gerar um novo pagamento.':'Sua conta ainda não possui uma assinatura paga e válida.');
+  $('#main').innerHTML=`<section id="billing-gate" style="min-height:78vh;display:grid;place-items:center;padding:28px 16px;background:var(--bg)">
+    <div style="width:min(560px,100%);background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:clamp(22px,5vw,40px);text-align:center;box-shadow:var(--sh-pop)">
+      <div style="width:54px;height:54px;margin:0 auto 18px;border-radius:16px;background:var(--g-bg);display:grid;place-items:center;color:var(--g);font-size:26px">◆</div>
+      <p class="mu" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px">Monera Financy</p>
+      <h1 style="font-size:26px;line-height:1.2;margin-bottom:12px">Assinatura necessária</h1>
+      <p style="color:var(--mu);line-height:1.65;margin:0 auto 24px;max-width:440px">${status}</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;text-align:left">
+        <button class="btn pri" data-billing-plan="monthly" style="height:auto;min-height:82px;white-space:normal;display:block;padding:14px">
+          <strong style="display:block;font-size:16px">Plano Mensal</strong><span style="display:block;font-size:20px;margin-top:4px">R$ 19,90 <small style="font-size:12px">/mês</small></span>
+        </button>
+        <button class="btn" data-billing-plan="annual" style="height:auto;min-height:82px;white-space:normal;display:block;padding:14px;border-color:var(--g);">
+          <strong style="display:block;font-size:16px">Plano Anual</strong><span style="display:block;font-size:20px;margin-top:4px">R$ 199,00 <small style="font-size:12px">/ano</small></span>
+        </button>
+      </div>
+      <p class="mu" style="font-size:12px;margin:16px 0 18px">O acesso será liberado automaticamente após a confirmação do pagamento pela Asaas.</p>
+      <button class="btn" id="billing-recheck" style="width:100%;height:40px">Já paguei — verificar pagamento</button>
+      <button class="lk" id="billing-logout" style="margin-top:18px">Sair da conta</button>
+    </div>
+  </section>`;
+}
+document.addEventListener('click',e=>{
+  const plan=e.target.closest('[data-billing-plan]');
+  if(plan){handlePlanCheckout(plan.dataset.billingPlan);return}
+  if(e.target.closest('#billing-recheck')){start();return}
+  if(e.target.closest('#billing-logout')){SB&&SB.auth.signOut();return}
+});
+async function start(){
   if(!SB&&(SB_OK||!(LOCAL||lsGet('kryper-local')==='1'))){showLogin();return}
-  if(SB&&!USER){showLogin();return}
-  hideLogin();$('#lo').hidden=!USER;
-  if(USER){enter();return}
-  KEY=KEYB;S=load();save();route()}
+  if(SB&&!USER){hideBillingGate();showLogin();return}
+  if(USER){
+    hideLogin();$('#lo').hidden=true;
+    const access=await refreshBillingAccess();
+    if(!access.active){
+      showBillingGate(access.error);
+      const plan=new URLSearchParams(location.search).get('plan');
+      if(['monthly','annual'].includes(plan))await handlePlanCheckout(plan);
+      return;
+    }
+    hideBillingGate();enter();return;
+  }
+  hideBillingGate();KEY=KEYB;S=load();save();route()
+}
 let PLAN_CHECKOUT_RUNNING=false;
-async function handlePlanCheckout(){
+async function handlePlanCheckout(planOverride){
   if(PLAN_CHECKOUT_RUNNING||!SB||!USER)return;
-  const params=new URLSearchParams(location.search),plan=params.get('plan');
+  const params=new URLSearchParams(location.search),plan=planOverride||params.get('plan');
   if(!['monthly','annual'].includes(plan))return;
   PLAN_CHECKOUT_RUNNING=true;
   toast('Preparando checkout seguro do Monera Financy…');
@@ -825,7 +886,7 @@ async function boot(){
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')retry()});
   window.addEventListener('online',retry);setInterval(()=>{if(USER&&SB&&(!SYNCED||isDirty())&&document.visibilityState!='hidden')retry()},30000);
   if(RECOVERY&&USER){LM='recover';LMSG=['info','Defina sua nova senha.'];showLogin();return}
-  start();if(USER)setTimeout(handlePlanCheckout,500)}
+  start()}
 boot();
 
 </script>
