@@ -820,7 +820,7 @@ function showBillingGate(message){
       <p class="mu" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px">Monera Financy</p>
       <h1 style="font-size:26px;line-height:1.2;margin-bottom:12px">Assinatura necessária</h1>
       <p style="color:var(--mu);line-height:1.65;margin:0 auto 24px;max-width:440px">${status}</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;text-align:left">
+      <div id="billing-plans" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;text-align:left">
         <button class="btn pri" data-billing-plan="monthly" style="height:auto;min-height:82px;white-space:normal;display:block;padding:14px">
           <strong style="display:block;font-size:16px">Plano Mensal</strong><span style="display:block;font-size:20px;margin-top:4px">R$ 19,90 <small style="font-size:12px">/mês</small></span>
         </button>
@@ -828,18 +828,56 @@ function showBillingGate(message){
           <strong style="display:block;font-size:16px">Plano Anual</strong><span style="display:block;font-size:20px;margin-top:4px">R$ 199,00 <small style="font-size:12px">/ano</small></span>
         </button>
       </div>
+      <div id="billing-methods" hidden style="margin-top:18px;text-align:left">
+        <p style="font-weight:700;margin-bottom:10px">Escolha a forma de pagamento</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <button class="btn pri" data-billing-method="card" style="height:52px">Cartão de crédito</button>
+          <button class="btn" data-billing-method="pix" style="height:52px">Pix</button>
+        </div>
+        <p class="mu" style="font-size:12px;margin-top:10px">No Pix, cada renovação gera uma nova cobrança. No cartão, a cobrança é automática.</p>
+      </div>
+      <div id="billing-pix-result" hidden style="margin-top:18px;text-align:center">
+        <p style="font-weight:700">Pague com Pix</p>
+        <div id="billing-pix-qr" style="margin:12px auto;max-width:230px"></div>
+        <textarea id="billing-pix-copy" readonly rows="3" style="width:100%;font-size:12px;padding:10px;border:1px solid var(--ln);border-radius:8px"></textarea>
+        <button class="btn pri" id="billing-pix-copy-btn" style="width:100%;margin-top:8px">Copiar código Pix</button>
+        <p class="mu" style="font-size:12px;margin-top:10px">O acesso será liberado após a confirmação do pagamento pela Asaas.</p>
+        <a id="billing-pix-invoice" target="_blank" rel="noopener" style="display:block;margin-top:8px">Abrir fatura Asaas</a>
+      </div>
       <p class="mu" style="font-size:12px;margin:16px 0 18px">O acesso será liberado automaticamente após a confirmação do pagamento pela Asaas.</p>
       <button class="btn" id="billing-recheck" style="width:100%;height:40px">Já paguei — verificar pagamento</button>
       <button class="lk" id="billing-logout" style="margin-top:18px">Sair da conta</button>
     </div>
   </section>`;
 }
-document.addEventListener('click',e=>{
+let SELECTED_BILLING_PLAN=null;
+document.addEventListener('click',async e=>{
   const plan=e.target.closest('[data-billing-plan]');
-  if(plan){handlePlanCheckout(plan.dataset.billingPlan);return}
+  if(plan){SELECTED_BILLING_PLAN=plan.dataset.billingPlan;const m=$('#billing-methods');if(m)m.hidden=false;const r=$('#billing-pix-result');if(r)r.hidden=true;return}
+  const method=e.target.closest('[data-billing-method]');
+  if(method){if(method.dataset.billingMethod==='card'){handlePlanCheckout(SELECTED_BILLING_PLAN);return}if(method.dataset.billingMethod==='pix'){await handlePixSubscription(SELECTED_BILLING_PLAN);return}}
+  if(e.target.closest('#billing-pix-copy-btn')){const field=$('#billing-pix-copy');if(field){field.select();try{await navigator.clipboard.writeText(field.value);toast('Código Pix copiado.')}catch{toast('Selecione e copie o código Pix.')}}return}
   if(e.target.closest('#billing-recheck')){start();return}
   if(e.target.closest('#billing-logout')){SB&&SB.auth.signOut();return}
 });
+async function handlePixSubscription(plan){
+ if(PLAN_CHECKOUT_RUNNING||!SB||!USER||!['monthly','annual'].includes(plan))return;
+ PLAN_CHECKOUT_RUNNING=true;toast('Preparando pagamento Pix…');
+ try{
+  const {data,error}=await SB.functions.invoke('create-asaas-pix-subscription',{body:{plan}});
+  if(error)throw error;
+  if(data?.pending){toast(data.message||'Aguardando geração da cobrança Pix.');return}
+  if(!data?.payload&&!data?.encodedImage)throw new Error(data?.error||'A Asaas não retornou o QR Code Pix.');
+  const result=$('#billing-pix-result'),qr=$('#billing-pix-qr'),copy=$('#billing-pix-copy'),invoice=$('#billing-pix-invoice');
+  if(qr)qr.innerHTML=data.encodedImage?'<img alt="QR Code Pix" style="width:100%;height:auto" src="data:image/png;base64,'+data.encodedImage+'">':'';
+  if(copy)copy.value=data.payload||'';
+  if(invoice){invoice.hidden=!data.invoiceUrl;invoice.href=data.invoiceUrl||'#'}
+  if(result)result.hidden=false;
+  const methods=$('#billing-methods');if(methods)methods.hidden=true;
+  toast('QR Code Pix gerado.');
+ }catch(error){console.error('Erro ao preparar Pix',error);toast((error&&error.message)||'Não foi possível gerar o Pix.')}
+ finally{PLAN_CHECKOUT_RUNNING=false}
+}
 async function start(){
   if(!SB&&(SB_OK||!(LOCAL||lsGet('kryper-local')==='1'))){showLogin();return}
   if(SB&&!USER){hideBillingGate();showLogin();return}
