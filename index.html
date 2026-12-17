@@ -867,14 +867,19 @@ async function handlePixSubscription(plan){
   const {data,error}=await SB.functions.invoke('create-asaas-pix-subscription',{body:{plan}});
   if(error)throw error;
   if(data?.pending){toast(data.message||'Aguardando geração da cobrança Pix.');return}
-  if(!data?.payload&&!data?.encodedImage)throw new Error(data?.error||'A Asaas não retornou o QR Code Pix.');
-  const result=$('#billing-pix-result'),qr=$('#billing-pix-qr'),copy=$('#billing-pix-copy'),invoice=$('#billing-pix-invoice');
-  if(qr)qr.innerHTML=data.encodedImage?'<img alt="QR Code Pix" style="width:100%;height:auto" src="data:image/png;base64,'+data.encodedImage+'">':'';
+  if(data?.ok===false)throw new Error(data.error||'Não foi possível preparar o pagamento.');
+  if(!data?.payload&&!data?.encodedImage&&!data?.invoiceUrl)throw new Error(data?.error||'A Asaas não retornou a cobrança.');
+  const result=$('#billing-pix-result'),qr=$('#billing-pix-qr'),copy=$('#billing-pix-copy'),invoice=$('#billing-pix-invoice'),copyBtn=$('#billing-pix-copy-btn');
+  const boletoPix=data.paymentMethod==='PIX_VIA_BOLETO';
+  if(qr)qr.innerHTML=data.encodedImage?'<img alt="QR Code Pix" style="width:100%;height:auto" src="data:image/png;base64,'+data.encodedImage+'">':(boletoPix?'<p style="padding:12px;border:1px solid var(--ln);border-radius:8px">A Asaas gera a cobrança recorrente como boleto com QR Code Pix. Abra a fatura para pagar usando Pix ou boleto.</p>':'');
   if(copy)copy.value=data.payload||'';
-  if(invoice){invoice.hidden=!data.invoiceUrl;invoice.href=data.invoiceUrl||'#'}
+  if(copy)copy.hidden=!data.payload;
+  if(copyBtn)copyBtn.hidden=!data.payload;
+  if(invoice){invoice.hidden=!data.invoiceUrl;invoice.href=data.invoiceUrl||'#';invoice.textContent=boletoPix?'Abrir fatura Asaas (Pix ou boleto)':'Abrir fatura Asaas'}
+  const heading=$('#billing-pix-result p');if(heading&&boletoPix)heading.textContent='Pagamento por Pix';
   if(result)result.hidden=false;
   const methods=$('#billing-methods');if(methods)methods.hidden=true;
-  toast('QR Code Pix gerado.');
+  toast(boletoPix?'Cobrança pronta. Abra a fatura para pagar com Pix.':'QR Code Pix gerado.');
  }catch(error){console.error('Erro ao preparar Pix',error);toast((error&&error.message)||'Não foi possível gerar o Pix.')}
  finally{PLAN_CHECKOUT_RUNNING=false}
 }
