@@ -153,6 +153,10 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--r)!importa
 #bnav{display:none}
 @media(max-width:700px){
  .side.open~#bd{display:block}
+ /* Mobile: prevent narrow-screen overflow and improve touch targets */
+ .g2e{grid-template-columns:minmax(0,1fr)}
+ .nav a{min-height:44px}
+ .seg button{min-height:40px;padding:8px 12px}
  .wrap{padding:14px 14px calc(92px + env(safe-area-inset-bottom))}
  .wrap>.tools{gap:6px}
  .lbl,.qk{display:none}
@@ -554,7 +558,7 @@ function reports(){const m=stats().m;return{h:`<div class="top"><h1>Relatórios<
   <div class="grid g2e"><div class="card"><h3 id="r1t">Gastos por categoria</h3><div class="ch"><canvas id="r1"></canvas></div></div><div class="card"><h3>Faturamento × gastos mensais</h3><div class="ch"><canvas id="r2"></canvas></div></div>
   <div class="card"><h3>Evolução do saldo</h3><div class="ch"><canvas id="r3"></canvas></div></div><div class="card"><h3>Cartões e dívidas</h3>${S.cards.map(c=>`<div style="margin-bottom:10px">${esc(c.name)} <span class="mu">${pct(c.used,c.limit).toFixed(0)}%</span>${bar(pct(c.used,c.limit),usec(pct(c.used,c.limit)))}</div>`).join('')||'<p class="mu">Sem cartões.</p>'}${S.debts.map(d=>`<div style="margin-bottom:10px">${esc(d.name)} <span class="mu">${pct(d.paid,d.total).toFixed(0)}% pago</span>${bar(pct(d.paid,d.total),'var(--b)')}</div>`).join('')}</div></div>`,
   after(){const spent=a=>a.filter(t=>flow(t).exp);let o=spent(S.tx.filter(t=>t.date.startsWith(m))),per='mês atual';if(!o.length){o=spent(S.tx);per='todo o período — sem gastos neste mês'}$('#r1t').textContent='Gastos por categoria ('+per+')';const cat={};o.forEach(t=>cat[t.cat]=r2((cat[t.cat]||0)+flow(t).exp/100));Object.keys(cat).forEach(k=>{if(cat[k]<=0)delete cat[k]});
-    chart('r1',{type:'doughnut',data:{labels:Object.keys(cat),datasets:[{data:Object.values(cat),backgroundColor:['#22C55E','#929AA3','#F04452','#f5c542','#2dd4bf','#7a8691','#86efac','#fb923c','#5eead4','#4b5563','#a3e635'],borderWidth:0}]},options:{plugins:{legend:{position:'right'}}}});
+    chart('r1',{type:'doughnut',data:{labels:Object.keys(cat),datasets:[{data:Object.values(cat),backgroundColor:['#22C55E','#929AA3','#F04452','#f5c542','#2dd4bf','#7a8691','#86efac','#fb923c','#5eead4','#4b5563','#a3e635'],borderWidth:0}]},options:{plugins:{legend:{position:window.matchMedia('(max-width:700px)').matches?'bottom':'right'}}}});
     const s=series('12');chart('r2',{type:'bar',data:{labels:s.lab,datasets:[{label:'Faturamento',data:s.a,backgroundColor:'#22C55Eaa',borderRadius:5},{label:'Gastos',data:s.b,backgroundColor:'#F04452aa',borderRadius:5}]}});
     chart('r3',{type:'line',data:{labels:s.lab,datasets:[{label:'Saldo em conta',data:s.keys.map(k=>balOf(S.tx.filter(t=>t.date.slice(0,7)<=k))),borderColor:'#F5F7F8',borderWidth:1.5,backgroundColor:'#F5F7F80d',pointRadius:0,pointHoverRadius:4,fill:true,tension:.35}]}})}}}
 
