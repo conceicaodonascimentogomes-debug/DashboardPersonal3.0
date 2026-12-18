@@ -255,9 +255,9 @@ body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none
       <button class="btn menu" data-a="menu" aria-label="Abrir menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <span style="flex:1"></span>
       <span id="sync" class="mu" style="font-size:12px"></span>
-      <button class="btn" data-a="pdf" title="Ler um extrato bancário em PDF e importar os lançamentos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6zM14 3v6h6M8 13h8M8 17h5"/></svg><span class="lbl"> Importar extrato (PDF)</span></button>
+      <button class="btn" data-a="pdf" title="Ler um extrato bancário em PDF e importar os lançamentos" aria-label="Importar extrato PDF"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6zM14 3v6h6M8 13h8M8 17h5"/></svg><span class="lbl"> Importar extrato (PDF)</span></button>
       <button class="btn pri qk" data-a="quick" title="Registrar um valor recebido ou um pagamento na hora"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Lançamento rápido</button>
-      <button class="btn" data-a="bell" title="Alertas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg> <span id="bn">0</span></button>
+      <button class="btn" data-a="bell" title="Alertas" aria-label="Abrir alertas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg> <span id="bn">0</span></button>
       <button class="btn" data-a="logout" id="lo" hidden title="Sair da conta">Sair</button>
       <button class="btn" data-a="hide" title="Ocultar ou mostrar valores" id="hb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl"> Ocultar valores</span></button>
     </div>
@@ -686,7 +686,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};if(d.ty!
 let V='dashboard';
 function render(){document.querySelectorAll('[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v==V));
   const f=V=='ajuda'?manual():V=='dashboard'?dashboard():V=='relatorios'?reports():V=='config'?settings():listView(V);
-  $('#main').innerHTML=f.h;f.after&&f.after();updBell();$('#pn').textContent=S.user;$('#av').textContent=(S.user[0]||'V').toUpperCase();$('#pm').textContent=USER?USER.email:'Modo local (sem nuvem)';$('#hb').innerHTML=S.hide?'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl"> Mostrar valores</span>':'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl"> Ocultar valores</span>'}
+  $('#main').innerHTML=f.h;f.after&&f.after();updBell();$('#pn').textContent=S.user;$('#av').textContent=(S.user[0]||'V').toUpperCase();$('#pm').textContent=USER?USER.email:'Modo local (sem nuvem)';$('#hb').innerHTML=S.hide?'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl"> Mostrar valores</span>':'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl"> Ocultar valores</span>';$('#hb').setAttribute('aria-label',S.hide?'Mostrar valores':'Ocultar valores')}
 const refresh=()=>V=='dashboard'||!LV[V]?render():(drawRows(),updBell());
 const updBell=()=>$('#bn').textContent=alerts().length;
 function route(){const h=location.hash.slice(1);V=ROUTES.some(r=>r[0]==h)?h:'dashboard';$('#side').classList.remove('open');render()}
