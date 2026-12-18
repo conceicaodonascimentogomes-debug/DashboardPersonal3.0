@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 360" role="img" aria-labelledby="title desc">
+<title id="title">Monera Financy</title><desc id="desc">Símbolo M metálico com barras e seta verde de crescimento.</desc>
+<defs>
+ <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".22" stop-color="#cbd0d8"/><stop offset=".52" stop-color="#5c6470"/><stop offset=".76" stop-color="#e9edf2"/><stop offset="1" stop-color="#555d68"/></linearGradient>
+ <linearGradient id="green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36ff8b"/><stop offset=".38" stop-color="#00d65a"/><stop offset="1" stop-color="#006b32"/></linearGradient>
+ <linearGradient id="arrow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5bff9a"/><stop offset=".3" stop-color="#00ed61"/><stop offset=".72" stop-color="#00a844"/><stop offset="1" stop-color="#00652c"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dx="3" dy="7"/><feComponentTransfer><feFuncA type="linear" slope=".65"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g filter="url(#shadow)" stroke="#080b0d" stroke-width="8" stroke-linejoin="round">
+ <path d="M42 45 205 174 265 224 318 189 318 270 251 316 145 229 145 330 42 330Z" fill="url(#silver)"/>
+ <path d="M330 162 390 120 390 206 330 249Z" fill="url(#green)"/>
+ <path d="M405 92 470 46 470 154 405 200Z" fill="url(#green)"/>
+ <path d="M168 277 465 82 445 151 500 103 483 211 456 179 181 344Z" fill="url(#arrow)"/>
+</g>
+<g fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-linejoin="round">
+ <path d="M49 55 205 180 258 224 310 190"/>
+ <path d="M336 169 384 136 384 202"/>
+ <path d="M411 99 464 61 464 148"/>
+ <path d="M177 281 462 94"/>
+</g>
+</svg>
