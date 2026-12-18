@@ -942,7 +942,7 @@ async function boot(){
   if(!SB){start();return}
   const {data}=await SB.auth.getSession();USER=(data.session&&data.session.user)||null;
   SB.auth.onAuthStateChange((ev,ses)=>{const u=(ses&&ses.user)||null;if((u?u.id:null)===(USER?USER.id:null))return;
-    USER=u;if(!u){SYNCED=false;LASTSTR='';S=blank();setSync('')}setTimeout(()=>{start();if(USER)handlePlanCheckout()},0)});
+    USER=u;if(!u){SYNCED=false;LASTSTR='';S=blank();setSync('')}setTimeout(()=>{start();},0)});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')retry()});
   window.addEventListener('online',retry);setInterval(()=>{if(USER&&SB&&(!SYNCED||isDirty())&&document.visibilityState!='hidden')retry()},30000);
   if(RECOVERY&&USER){LM='recover';LMSG=['info','Defina sua nova senha.'];showLogin();return}
