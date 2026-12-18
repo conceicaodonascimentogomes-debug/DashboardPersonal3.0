@@ -717,12 +717,12 @@ const ACT={
   local:()=>{LOCAL=true;try{localStorage.setItem('kryper-local','1')}catch(e){}start()},
   togcard:()=>{S.incCard=S.incCard===false;save();render()},
   pdf:()=>$('#pdf').click(),doimp:doImport,
-  quick:()=>{const T=['Entrada extra (bico, rolo, venda)','Saída / pagamento'],cats=[...new Set([...CI,...CO])];
+  quick:()=>{const T=['Entrada','Extra','Venda','Saída / pagamento'],cats=[...new Set([...CI,...CO])];
     form('Lançamento rápido',[['tipo','Tipo','select',T],['name','Descrição','text'],['val','Valor (R$)','number'],['date','Data','date'],['cat','Categoria','select',cats],['pay','Forma de pagamento','select',PAY],['st','Situação','select',['Concluído','Pendente']],['note','Observação','text']],{tipo:T[0],date:iso(new Date()),cat:'Extras',pay:PAY[0]},o=>{
-      const inc=o.tipo==T[0],cat=inc?(CI.includes(o.cat)?o.cat:'Extras'):(CO.includes(o.cat)?o.cat:'Outros');
-      const x={id:uid(),type:inc?'in':'out',name:o.name,party:inc?'Extra':'',cat,val:o.val,date:o.date,pay:o.pay,status:o.st=='Pendente'?'Pendente':inc?'Recebido':'Pago',note:o.note};
+      const inc=o.tipo!=='Saída / pagamento',cat=inc?(CI.includes(o.cat)?o.cat:'Extras'):(CO.includes(o.cat)?o.cat:'Outros');
+      const x={id:uid(),type:inc?'in':'out',name:o.name,party:inc&&o.tipo!=='Entrada'?o.tipo:'',cat,val:o.val,date:o.date,pay:o.pay,status:o.st=='Pendente'?'Pendente':inc?'Recebido':'Pago',note:o.note};
       const w=checkTx(x,null);if(w)return w;S.tx.push(stamp(x));
-      save();closeM();toast(inc?'💰 Entrada registrada com sucesso':'✓ Pagamento registrado com sucesso');refresh()},o=>({name:nm(o),val:vpos(o.val),date:vdt(o.date)}))},
+      save();closeM();toast(inc?(o.tipo+' registrado com sucesso'):'✓ Pagamento registrado com sucesso');refresh()},o=>({name:nm(o),val:vpos(o.val),date:vdt(o.date)}))},
   add:(e)=>openItem(null,e.dataset.t),
   edit:e=>openItem(e.dataset.id),
   del:e=>delItem(e.dataset.id),
