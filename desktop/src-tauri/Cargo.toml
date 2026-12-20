@@ -1,0 +1,20 @@
+[package]
+name = "monera-financy-desktop"
+version = "1.0.0"
+description = "Monera Financy for Windows"
+authors = ["Monera Financy"]
+edition = "2021"
+
+[lib]
+name = "monera_financy_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = "=2.8.1"
+
+[dependencies]
+tauri = "=2.13.1"
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
