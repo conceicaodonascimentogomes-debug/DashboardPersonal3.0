@@ -1,0 +1,12 @@
+{
+  "name": "monera-financy-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Windows desktop shell for Monera Financy",
+  "scripts": {
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1"
+  }
+}
