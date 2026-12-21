@@ -1,0 +1,43 @@
+name: Publish Windows installer for public download
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/publish-windows-installer.yml
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish-installer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Download tested Windows installer artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: Monera-Financy-Windows-Installer
+          path: downloads
+          repository: conceicaodonascimentogomes-debug/DashboardPersonal3.0
+          run-id: 50565769499
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish installer in the dashboard's public static deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+          find downloads -maxdepth 2 -type f -print
+          test -n "$(find downloads -maxdepth 2 -type f -iname '*.exe' -print -quit)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads/
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish tested Windows installer for download"
+            git push
+          fi
