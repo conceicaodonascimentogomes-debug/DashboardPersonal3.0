@@ -790,7 +790,7 @@ ACT.doimpj=()=>{if(!IMPD)return;const mode=(document.querySelector('#mb [name=im
 window.addEventListener('hashchange',route);
 /* ===== LOGIN (Supabase Auth) ===== */
 const RECOVERY=/type=recovery/.test(location.hash);
-const SB_OK=!!(SB_URL&&SB_KEY),SB=(SB_OK&&window.supabase)?supabase.createClient(SB_URL,SB_KEY):null;
+const SB_OK=!!(SB_URL&&SB_KEY),SB=(SB_OK&&window.supabase)?supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce',detectSessionInUrl:true}}):null;
 async function handleMoneraNativeAuthUrl(rawUrl){
   let callback;
   try{callback=new URL(rawUrl)}catch(_){return}
