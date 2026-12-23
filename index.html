@@ -271,6 +271,43 @@ body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none
   #bnav .fab{flex:0 0 54px;width:54px;height:54px;min-height:54px;margin-top:-22px;border-radius:18px;background:linear-gradient(145deg,#39e77b,#16a34a);color:#05200f;box-shadow:0 9px 24px -8px #22c55eaa,inset 0 1px #ffffff70}
   #bnav .fab:active{transform:scale(.94)}
 }
+
+/* ===== Monera Financy | mobile dashboard visual lock ===== */
+@media screen and (max-width:700px){
+  html,body{max-width:100%;overflow-x:hidden}
+  .app{min-height:100dvh}
+  .wrap{width:100%;min-width:0;max-width:none;padding:18px 16px calc(112px + env(safe-area-inset-bottom))!important}
+  .top{display:block;margin:5px 0 20px!important}
+  .top h1{font-size:clamp(24px,6vw,29px)!important;line-height:1.16!important;letter-spacing:-.045em!important;font-weight:720!important;margin:0!important}
+  .top .mu{display:block;margin-top:8px!important;font-size:13px!important;color:#929da0}
+  #main > .grid.g4{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;gap:11px!important;margin:0 0 16px!important}
+  #main > .grid.g4 > .card{min-width:0!important;margin:0!important;border-radius:18px!important;padding:15px 14px!important;background:linear-gradient(145deg,#1b2221 0%,#151a19 100%)!important;border:1px solid #ffffff12!important;box-shadow:0 8px 24px -18px #000!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:9px!important}
+  #main > .grid.g4 > .balance-card{grid-column:1/-1!important;min-height:150px!important;padding:22px 20px!important;position:relative!important;isolation:isolate!important;overflow:hidden!important;border:1px solid #35d87542!important;border-radius:23px!important;background:linear-gradient(125deg,#123522 0%,#10271d 52%,#17211d 100%)!important;box-shadow:0 16px 38px -25px #22c55e80,inset 0 1px #ffffff12!important}
+  #main > .grid.g4 > .balance-card:after{content:"";position:absolute;z-index:-1;width:210px;height:210px;right:-95px;top:-125px;border-radius:50%;background:#4ade8026;filter:blur(8px);pointer-events:none}
+  #main > .grid.g4 > .balance-card .balance-label{display:block!important;color:#b4d4bf!important;font-size:13px!important;font-weight:600!important;letter-spacing:.02em!important}
+  #main > .grid.g4 > .balance-card .balance-context,
+  #main > .grid.g4 > .balance-card .balance-details,
+  #main > .grid.g4 > .balance-card .balance-toggle{display:none!important}
+  #main > .grid.g4 > .balance-card > .big{display:block!important;margin:13px 0 0!important;font-size:clamp(35px,9vw,44px)!important;line-height:1.08!important;letter-spacing:-.055em!important;font-weight:760!important;color:#f3fff6!important;font-variant-numeric:tabular-nums!important;overflow-wrap:anywhere}
+  #main > .grid.g4 > .balance-card > .big.r{color:#ff9299!important}
+  #main > .grid.g4 > .card:not(.balance-card){min-height:105px!important}
+  #main > .grid.g4 > .card:not(.balance-card) > .mu{font-size:12px!important;line-height:1.35!important;color:#a4ada9!important}
+  #main > .grid.g4 > .card:not(.balance-card) > .big{font-size:clamp(21px,5.6vw,27px)!important;line-height:1.12!important;letter-spacing:-.04em!important;font-weight:730!important;overflow-wrap:anywhere!important;margin:0!important}
+  #main > .grid.g4 > .card:nth-child(2){border-top:2px solid #22c55e80!important}
+  #main > .grid.g4 > .card:nth-child(3){border-top:2px solid #f044527a!important}
+  #main > .grid.g4 > .card:nth-child(4){grid-column:1/-1!important;min-height:78px!important;flex-direction:row!important;align-items:center!important;padding:16px 18px!important}
+  #main > .grid.g4 > .card:nth-child(4) > .big{font-size:25px!important}
+  #main > .grid.g2,#main > .grid.g2e,#main > .grid.g3{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+  #main > .grid:not(.g4) > .card{min-width:0!important;border-radius:18px!important}
+  #main .ch{height:220px!important}
+  #bnav{display:flex!important;justify-content:space-around!important;align-items:center!important;gap:4px!important;padding:8px 10px calc(8px + env(safe-area-inset-bottom))!important;background:#0d1210f2!important;border-top:1px solid #ffffff12!important;box-shadow:0 -12px 32px -24px #000!important;backdrop-filter:blur(22px) saturate(160%)!important}
+  #bnav a,#bnav button{flex:1!important;min-width:0!important;min-height:50px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;padding:5px 1px!important;color:#929d97!important;font-size:10px!important;font-weight:600!important;text-decoration:none!important}
+  #bnav a .ic,#bnav button .ic{width:21px!important;height:21px!important;stroke-width:1.8!important}
+  #bnav a.on{color:#4ade80!important}
+  #bnav a.on span{width:42px!important;height:27px!important;border-radius:12px!important;background:#22c55e1c!important}
+  #bnav .fab{flex:0 0 54px!important;width:54px!important;height:54px!important;min-height:54px!important;margin:-22px 2px 0!important;padding:0!important;border:0!important;border-radius:18px!important;background:linear-gradient(145deg,#39e77b,#16a34a)!important;color:#05200f!important;box-shadow:0 9px 24px -8px #22c55eaa,inset 0 1px #ffffff70!important}
+  #toasts{left:12px!important;right:12px!important;bottom:calc(86px + env(safe-area-inset-bottom))!important}
+}
 </style>
 </head>
 <body>
