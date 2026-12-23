@@ -241,6 +241,36 @@ body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none
 .g4>.card,.g3>.card{padding:14px 16px}
 @media(max-width:700px){.card{padding:14px}.g4>.card,.g3>.card{padding:12px 14px}.mf-app-footer{padding-bottom:calc(28px + 76px + env(safe-area-inset-bottom))!important}}
 .man{max-width:70ch;display:grid;gap:10px;line-height:1.65}.man summary{cursor:pointer;font-weight:600;font-size:16px}.man p,.man ul,.man ol{margin-top:12px}.man ul,.man ol{padding-left:20px}.man li{margin-bottom:6px}
+
+/* ===== Mobile premium dashboard ===== */
+@media(max-width:700px){
+  .wrap{padding:18px 16px calc(104px + env(safe-area-inset-bottom))}
+  .top{margin:4px 0 20px}
+  .top h1{font-size:clamp(24px,6.2vw,29px);line-height:1.16;letter-spacing:-.045em;font-weight:720;max-width:100%}
+  .top .mu{display:block;margin-top:7px;font-size:13px;letter-spacing:.01em}
+  .g4{gap:12px}
+  .g4>.balance-card{position:relative;isolation:isolate;overflow:hidden;min-height:148px;padding:22px 20px;border-radius:22px;border:1px solid #42e78338;background:linear-gradient(135deg,#123322 0%,#10251c 48%,#171d1c 100%);box-shadow:0 16px 38px -24px #22c55e66,inset 0 1px #ffffff12}
+  .g4>.balance-card:before{content:"";position:absolute;z-index:-1;width:190px;height:190px;right:-72px;top:-105px;border-radius:50%;background:#39e77b22;filter:blur(8px)}
+  .balance-card .balance-label{display:block;color:#a7c8b4;font-size:13px;font-weight:550;letter-spacing:.02em}
+  .balance-card .balance-context,.balance-card .balance-details,.balance-card .balance-toggle{display:none!important}
+  .balance-card>.big{display:block;margin-top:12px;font-size:clamp(34px,9vw,43px);line-height:1.1;letter-spacing:-.055em;font-weight:760;color:#f4fff7;font-variant-numeric:tabular-nums}
+  .balance-card>.big.r{color:#ff8b91}
+  .g4>.card:not(.balance-card){min-height:112px;padding:16px 15px;border-radius:18px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;background:linear-gradient(150deg,#1b2022,#15191b);border-color:#ffffff0d;box-shadow:0 8px 24px -20px #000}
+  .g4>.card:not(.balance-card)>.mu{font-size:12px;line-height:1.35}
+  .g4>.card:not(.balance-card)>.big{font-size:clamp(21px,5.5vw,26px);line-height:1.1;letter-spacing:-.04em;font-weight:720;overflow-wrap:anywhere}
+  .g4>.card:nth-child(2){border-top:1px solid #22c55e30}
+  .g4>.card:nth-child(3){border-top:1px solid #f0445230}
+  .g4>.card:last-child{grid-column:1/-1;min-height:88px;flex-direction:row;align-items:center;padding:16px 18px}
+  .g4>.card:last-child>.big{font-size:25px}
+  .card{border-radius:18px}
+  #bnav{padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#0d1210eF;border-top:1px solid #ffffff12;box-shadow:0 -12px 32px -24px #000;backdrop-filter:blur(22px) saturate(160%)}
+  #bnav a,#bnav button{gap:5px;min-height:50px;font-size:10px;font-weight:560;letter-spacing:.01em;color:#89958e;transition:color .2s,transform .2s}
+  #bnav a .ic,#bnav button .ic{width:21px;height:21px;stroke-width:1.8}
+  #bnav a.on{color:#4ade80}
+  #bnav a.on span{width:42px;height:27px;border-radius:12px;background:#22c55e1c}
+  #bnav .fab{flex:0 0 54px;width:54px;height:54px;min-height:54px;margin-top:-22px;border-radius:18px;background:linear-gradient(145deg,#39e77b,#16a34a);color:#05200f;box-shadow:0 9px 24px -8px #22c55eaa,inset 0 1px #ffffff70}
+  #bnav .fab:active{transform:scale(.94)}
+}
 </style>
 </head>
 <body>
@@ -539,7 +569,7 @@ function dashboard(){const st=stats(),vl=sum(S.vouchers,x=>x.current),cd=sum(S.c
   gr=h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite',ds=n.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),al=alerts(),last=[...S.tx].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
   return{h:`<div class="top"><div><h1>${gr}, ${esc(S.user)}</h1><span class="mu">${ds[0].toUpperCase()+ds.slice(1)}</span></div></div>
   <div class="grid g4">
-   <div class="card"><span class="mu">Saldo atual ${ic?'(com cartões)':'(dinheiro líquido)'}</span><b class="big ${tot>=0?'':'r'}">${money(tot)}</b><div class="mu" style="font-size:12px;margin-top:6px;line-height:1.7">Conta: ${money(conta)}${st.bal<0?'<br><span class="r">Saldo negativo: falta saldo inicial ou alguma entrada</span>':''}<br>Vales e créditos: ${money(vl)}<br><b style="color:var(--tx)">Dinheiro líquido: ${money(liq)}</b><br>Cartões (limite disponível): ${money(cd)}</div><button class="btn" data-a="togcard" aria-pressed="${ic}" style="margin-top:8px;padding:4px 10px;font-size:12px">${ic?'✓ Cartões no total':'Cartões fora do total'}</button></div>
+   <div class="card balance-card"><span class="mu balance-label">Saldo atual <span class="balance-context">${ic?'(com cartões)':'(dinheiro líquido)'}</span></span><b class="big ${tot>=0?'':'r'}">${money(tot)}</b><div class="mu balance-details" style="font-size:12px;margin-top:6px;line-height:1.7">Conta: ${money(conta)}${st.bal<0?'<br><span class="r">Saldo negativo: falta saldo inicial ou alguma entrada</span>':''}<br>Vales e créditos: ${money(vl)}<br><b style="color:var(--tx)">Dinheiro líquido: ${money(liq)}</b><br>Cartões (limite disponível): ${money(cd)}</div><button class="btn balance-toggle" data-a="togcard" aria-pressed="${ic}" style="margin-top:8px;padding:4px 10px;font-size:12px">${ic?'✓ Cartões no total':'Cartões fora do total'}</button></div>
    <div class="card"><span class="mu">Faturamento do mês</span><b class="big g">${money(st.rev)}</b><span class="${ch>=0?'g':'r'}" style="font-size:12px">${ch===null?'Sem mês anterior para comparar':(ch>=0?'▲ ':'▼ ')+Math.abs(ch).toFixed(1)+'% vs. mês anterior'}</span></div>
    <div class="card"><span class="mu">Gastos do mês</span><b class="big r">${money(st.exp)}</b></div>
    <div class="card"><span class="mu">Resultado líquido</span><b class="big ${res>=0?'g':'r'}">${money(res)}</b></div></div>
