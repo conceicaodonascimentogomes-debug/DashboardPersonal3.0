@@ -366,6 +366,75 @@ body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none
   #main > .grid.g4 > .balance-card .balance-details,
   #main > .grid.g4 > .balance-card .balance-toggle{display:none!important}
 }
+
+/* ===== Monera Financy: premium home refresh ===== */
+:root{--mf-accent:#13d887;--mf-accent-soft:#13d88722;--mf-panel:#10151d;--mf-line:#252d39}
+body{background:#080c12}
+body::before{background:radial-gradient(620px 420px at 72% 0%,#00c98120,transparent 72%),radial-gradient(500px 380px at 8% 78%,#167c5b12,transparent 72%)}
+.app{grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.side{width:auto;padding:26px 18px 20px;background:linear-gradient(180deg,#0d131c 0%,#0a0f16 100%);border-right:1px solid #ffffff10}
+.side .logo{padding:4px 8px 28px;justify-content:flex-start}
+.side .logo img{width:48px}
+.nav{gap:6px}
+.nav a{min-height:44px;padding:11px 14px;border-radius:13px;color:#a5afbd}
+.nav a.on{background:linear-gradient(100deg,#0fc77c32,#0fc77c0c);color:#f4fff9}
+.nav a.on::before{left:0;top:8px;bottom:8px;width:3px;background:#13d887}
+.nav a.on span.i{color:#13d887}
+.wrap{max-width:1600px;padding:30px clamp(20px,3vw,48px) 64px}
+.top{align-items:center;margin-bottom:26px}
+.top h1{font-size:clamp(25px,2.5vw,34px);font-weight:720;letter-spacing:-.045em}
+.card,.tw{background:linear-gradient(145deg,#151c27ed,#0f151eed);border:1px solid #ffffff10;border-radius:19px;box-shadow:0 14px 38px -28px #000}
+.card:hover{border-color:#ffffff24;transform:translateY(-1px)}
+.card{transition:transform .2s ease,border-color .2s ease}
+.btn.pri{background:linear-gradient(135deg,#16d98b,#0aa96c);border-color:#25e39a;color:#04150d;box-shadow:0 8px 24px -12px #13d88799}
+.mf-home-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px}
+.mf-home-head h1{font-size:clamp(26px,2.8vw,36px);font-weight:760;letter-spacing:-.05em;line-height:1.1}
+.mf-home-head h1 em{font-style:normal;color:#13d887}
+.mf-home-head p{color:#929eae;margin-top:8px;font-size:14px}
+.mf-date{border:1px solid #ffffff14;background:#111923;border-radius:999px;padding:11px 16px;color:#c5cfdb;font-size:13px;white-space:nowrap}
+.mf-overview{display:grid;grid-template-columns:minmax(1.5fr,2.1fr) repeat(3,minmax(145px,1fr));gap:14px;margin-bottom:18px}
+.mf-balance{position:relative;overflow:hidden;min-height:164px;padding:24px 26px;background:linear-gradient(120deg,#073b2b 0%,#0c2922 58%,#111b1d 100%);border-color:#10c98155}
+.mf-balance:after{content:"";position:absolute;width:230px;height:230px;right:-70px;top:-120px;border-radius:50%;background:#17df8b20;filter:blur(5px);pointer-events:none}
+.mf-balance .mu{color:#a9cbbc}
+.mf-balance .big{font-size:clamp(30px,3vw,42px);font-weight:780;letter-spacing:-.055em;margin-top:15px;color:#f3fff8}
+.mf-metric{min-height:164px;display:flex;flex-direction:column;justify-content:center;gap:9px;padding:20px}
+.mf-metric .mf-metric-label{font-size:13px;color:#aab4c1}
+.mf-metric .big{font-size:clamp(20px,2vw,27px);font-weight:730;letter-spacing:-.04em;overflow-wrap:anywhere}
+.mf-metric .mf-metric-note{font-size:12px;color:#8e9aaa}
+.mf-section-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:16px;margin-bottom:16px}
+.mf-bottom-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,.9fr);gap:16px}
+.mf-card-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.mf-card-title h3{font-size:15px;font-weight:650;color:#f1f5f9;margin:0}
+.mf-card-title a{font-size:12px;color:#13d887;text-decoration:none}
+.mf-chart{height:270px;position:relative}
+.mf-goal-row{display:flex;align-items:center;gap:20px}
+.mf-goal-row .ring svg{width:116px;height:116px}
+.mf-goal-row .big{font-size:29px}
+.mf-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mf-quick .btn{height:auto;min-height:84px;white-space:normal;flex-direction:column;gap:8px;border-radius:15px;padding:13px 8px;background:#ffffff08}
+.mf-quick .btn strong{font-size:12px;font-weight:600}
+.mf-transactions .al{align-items:center;padding:13px 0;border-bottom-color:#ffffff0c}
+.mf-transactions .al:last-child{border:0}
+.mf-transaction-icon{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:11px;background:#13d88718;color:#13d887;font-weight:700}
+@media(max-width:1180px){.mf-overview{grid-template-columns:repeat(3,minmax(0,1fr))}.mf-balance{grid-column:1/-1}.mf-section-grid,.mf-bottom-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+ .app{grid-template-columns:1fr}
+ .side{width:256px;padding:20px 18px}
+ .wrap{padding:18px 15px calc(104px + env(safe-area-inset-bottom))}
+ .mf-home-head{align-items:flex-start;margin-bottom:18px}
+ .mf-home-head h1{font-size:26px}
+ .mf-date{display:none}
+ .mf-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .mf-balance{grid-column:1/-1;min-height:148px;padding:21px}
+ .mf-metric{min-height:108px;padding:14px}
+ .mf-section-grid,.mf-bottom-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .mf-chart{height:220px}
+ .mf-quick{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .mf-quick .btn{min-height:78px;font-size:11px;padding:10px 5px}
+ .mf-goal-row{gap:14px}
+ .mf-goal-row .ring svg{width:96px;height:96px}
+}
+
 </style>
 </head>
 <body>
@@ -660,19 +729,23 @@ function drawDash(){const s=series(RG);document.querySelectorAll('[data-r]').for
   chart('c1',{type:'bar',data:{labels:s.lab,datasets:[{label:'Faturamento',data:s.a,backgroundColor:'#22C55Eaa',borderRadius:6},{label:'Gastos',data:s.b,backgroundColor:'#F04452aa',borderRadius:6},{type:'line',label:'Resultado líquido',data:s.c,borderColor:'#F5F7F8',borderWidth:1.5,tension:.35,pointRadius:0,pointHoverRadius:4}]},options:{scales:{y:{ticks:{callback:v=>S.hide?'•••':v}}}}})}
 
 /* ===== DASHBOARD ===== */
-function dashboard(){const st=stats(),vl=sum(S.vouchers,x=>x.current),cd=sum(S.cards,c=>Math.max(0,r2(c.limit-c.used))),ic=S.incCard===true,conta=st.bal,liq=r2(conta+vl),tot=r2(liq+(ic?cd:0)),res=st.res,ch=st.prev?((st.rev-st.prev)/st.prev*100):null,gp=pct(st.rev,st.goal),n=new Date(),h=n.getHours(),
-  gr=h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite',ds=n.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),al=alerts(),last=[...S.tx].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
-  return{h:`<div class="top"><div><h1>${gr}, ${esc(S.user)}</h1><span class="mu">${ds[0].toUpperCase()+ds.slice(1)}</span></div></div>
-  <div class="grid g4">
-   <div class="card balance-card"><span class="mu balance-label">Saldo atual <span class="balance-context">${ic?'(com cartões)':'(dinheiro líquido)'}</span></span><b class="big ${tot>=0?'':'r'}">${money(tot)}</b><div class="mu balance-details" style="font-size:12px;margin-top:6px;line-height:1.7">Conta: ${money(conta)}${st.bal<0?'<br><span class="r">Saldo negativo: falta saldo inicial ou alguma entrada</span>':''}<br>Vales e créditos: ${money(vl)}<br><b style="color:var(--tx)">Dinheiro líquido: ${money(liq)}</b><br>Cartões (limite disponível): ${money(cd)}</div><button class="btn balance-toggle" data-a="togcard" aria-pressed="${ic}" style="margin-top:8px;padding:4px 10px;font-size:12px">${ic?'✓ Cartões no total':'Cartões fora do total'}</button></div>
-   <div class="card"><span class="mu">Faturamento do mês</span><b class="big g">${money(st.rev)}</b><span class="${ch>=0?'g':'r'}" style="font-size:12px">${ch===null?'Sem mês anterior para comparar':(ch>=0?'▲ ':'▼ ')+Math.abs(ch).toFixed(1)+'% vs. mês anterior'}</span></div>
-   <div class="card"><span class="mu">Gastos do mês</span><b class="big r">${money(st.exp)}</b></div>
-   <div class="card"><span class="mu">Resultado líquido</span><b class="big ${res>=0?'g':'r'}">${money(res)}</b></div></div>
-  <div class="grid g2"><div class="card"><h3>Meta de faturamento</h3><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="#202428"/><circle cx="60" cy="60" r="52" stroke="${gp>=100?'#22C55E':'#929AA3'}" stroke-dasharray="${gp*3.267} 327" style="transition:.8s"/></svg>
-    <div><b class="big">${gp.toFixed(0)}%</b><div class="mu">Meta: ${money(st.goal)}</div><div>Faturado: ${money(st.rev)}</div><div class="${st.goal>0&&st.rev>=st.goal?'g':'mu'}" style="margin:6px 0 10px">${st.goal<=0?'Defina sua meta mensal para acompanhar o progresso.':st.rev>=st.goal?'Meta atingida 🎉':`Faltam ${money(r2(st.goal-st.rev))} para atingir sua meta.`}</div><button class="btn" data-a="goal">Alterar meta do mês</button></div></div></div>
-   <div class="card"><h3>Evolução financeira</h3><div class="seg">${[['7','7 dias'],['m','Este mês'],['6','6 meses'],['12','12 meses']].map(([r,l])=>`<button data-a="range" data-r="${r}">${l}</button>`).join('')}</div><div class="ch"><canvas id="c1"></canvas></div></div></div>
-  <div class="grid g2e"><div class="card"><h3>Alertas</h3>${al.length?al.slice(0,6).map(a=>`<div class="al"><span>${a[0]}</span><span>${a[1]}</span></div>`).join(''):'<p class="mu">Tudo em ordem por aqui.</p>'}</div>
-   <div class="card"><h3>Últimas transações</h3>${last.length?last.map(x=>`<div class="al"><span style="flex:1">${esc(x.name)}<br><span class="mu">${fd(x.date)} · ${esc(x.cat)}</span></span>${live(x)?mon(x.val,x.type=='in'?'g':'r'):pill(x.status)}</div>`).join(''):'<p class="mu">Nenhuma transação ainda. Registre uma receita ou despesa.</p>'}</div></div>`,after:drawDash}}
+function dashboard(){const st=stats(),vl=sum(S.vouchers,x=>x.current),cd=sum(S.cards,c=>Math.max(0,r2(c.limit-c.used))),ic=S.incCard===true,conta=st.bal,liq=r2(conta+vl),tot=r2(liq+(ic?cd:0)),res=st.res,ch=st.prev?((st.rev-st.prev)/st.prev*100):null,gp=pct(st.rev,st.goal),n=new Date(),h=n.getHours(),gr=h<5?'bem-vindo':h<12?'bom dia':h<18?'boa tarde':'boa noite',ds=n.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),al=alerts(),last=[...S.tx].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+ const txIcon=x=>x.type==='in'?'↑':'↓';
+ return{h:`<section class="mf-home-head"><div><h1>Olá, <em>${gr}</em>, ${esc(S.user)}!</h1><p>Aqui está um resumo da sua vida financeira.</p></div><div class="mf-date">◷ &nbsp;${ds[0].toUpperCase()+ds.slice(1)}</div></section>
+ <section class="mf-overview">
+  <div class="card mf-balance"><span class="mu">Saldo atual</span><b class="big ${tot>=0?'':'r'}">${S.hide?'••••••':money(tot)}</b><span class="mu" style="font-size:12px;margin-top:9px">${ic?'Incluindo limite disponível dos cartões':'Seu dinheiro líquido disponível'}</span></div>
+  <div class="card mf-metric"><span class="mf-metric-label">Receitas do mês</span><b class="big g">${S.hide?'••••':money(st.rev)}</b><span class="mf-metric-note">${ch===null?'Sem comparação anterior':(ch>=0?'▲ ':'▼ ')+Math.abs(ch).toFixed(1)+'% em relação ao mês passado'}</span></div>
+  <div class="card mf-metric"><span class="mf-metric-label">Despesas do mês</span><b class="big r">${S.hide?'••••':money(st.exp)}</b><span class="mf-metric-note">Total de saídas confirmadas</span></div>
+  <div class="card mf-metric"><span class="mf-metric-label">Resultado líquido</span><b class="big ${res>=0?'g':'r'}">${S.hide?'••••':money(res)}</b><span class="mf-metric-note">Receitas menos despesas</span></div>
+ </section>
+ <section class="mf-section-grid">
+  <div class="card"><div class="mf-card-title"><h3>Evolução financeira</h3><div class="seg">${[['7','7 dias'],['m','Este mês'],['6','6 meses'],['12','12 meses']].map(([r,l])=>`<button data-a="range" data-r="${r}">${r==='6'?'6M':r==='12'?'12M':l}</button>`).join('')}</div></div><div class="mf-chart"><canvas id="c1"></canvas></div></div>
+  <div class="card"><div class="mf-card-title"><h3>Meta de faturamento</h3><a href="#metas">Ver metas →</a></div><div class="mf-goal-row"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="#26313a"/><circle cx="60" cy="60" r="52" stroke="#13d887" stroke-dasharray="${Math.min(100,gp)*3.267} 327" style="transition:.8s"/></svg></div><div><b class="big">${gp.toFixed(0)}%</b><div class="mu" style="font-size:12px;margin:4px 0 10px">Meta: ${money(st.goal)}</div><div style="font-size:12px;color:#aab4c1">${st.goal<=0?'Defina sua meta mensal.':st.rev>=st.goal?'Meta atingida!':`Faltam ${money(r2(st.goal-st.rev))} para alcançar.`}</div><button class="btn" data-a="goal" style="margin-top:12px">Editar meta</button></div></div></div>
+ </section>
+ <section class="mf-bottom-grid">
+  <div class="card mf-transactions"><div class="mf-card-title"><h3>Últimas movimentações</h3><a href="#transacoes">Ver todas →</a></div>${last.length?last.map(x=>`<div class="al"><span class="mf-transaction-icon">${txIcon(x)}</span><span style="flex:1;min-width:0"><b style="font-size:13px;font-weight:600">${esc(x.name)}</b><br><span class="mu" style="font-size:11px">${x.type==='in'?'Receita':'Despesa'} · ${fd(x.date)} · ${esc(x.cat)}</span></span><strong class="${x.type==='in'?'g':'r'}" style="font-size:13px;white-space:nowrap">${x.type==='in'?'+':'−'} ${money(x.val)}</strong></div>`).join(''):'<p class="empty">Nenhuma movimentação ainda. Comece adicionando uma receita ou despesa.</p>'}</div>
+  <div class="card"><div class="mf-card-title"><h3>Ações rápidas</h3></div><div class="mf-quick"><button class="btn" data-a="add" data-t="in"><span class="g" style="font-size:23px">＋</span><strong>Adicionar receita</strong></button><button class="btn" data-a="add" data-t="out"><span class="r" style="font-size:23px">－</span><strong>Registrar despesa</strong></button><a class="btn" href="#relatorios" style="text-decoration:none"><span style="font-size:22px;color:#8b72ff">▥</span><strong>Ver relatórios</strong></a></div><div class="mf-card-title" style="margin-top:22px"><h3>Alertas</h3><span class="pill">${al.length} pendentes</span></div>${al.length?al.slice(0,3).map(a=>`<div class="al"><span>${a[0]}</span><span class="mu">${a[1]}</span></div>`).join(''):'<p class="mu" style="font-size:12px">Tudo em ordem por aqui.</p>'}</div>
+ </section>`,after:drawDash}}
 
 /* ===== MANUAL ===== */
 const HELP=[["Comece por aqui", "<ol><li>Entre com seu e-mail e senha, ou crie uma conta.</li><li>Se aparecer “Limpar dados de demonstração” em <b>Configurações</b>, toque nele para apagar os exemplos.</li><li>Informe quanto você já tem na conta: em <b>Transações</b>, toque em <b>+ Entrada</b>, escreva “Saldo inicial” e em <b>Natureza</b> escolha <b>Transferência interna</b>. Assim o valor entra no saldo sem contar como faturamento.</li><li>Registre o que receber e o que pagar.</li><li>Acompanhe o resumo no <b>Dashboard</b> (no celular, <b>Início</b>).</li></ol>"], ["Como anotar um ganho ou um gasto", "<p>O jeito mais rápido é o <b>Lançamento rápido</b> (no celular, o botão verde do meio). Escolha se é entrada ou saída, escreva a descrição, o valor e a data, e salve.</p><p>Se o dinheiro ainda não entrou ou a conta ainda não foi paga, marque <b>Pendente</b>. Depois que acontecer, edite o registro e marque <b>Recebido</b> ou <b>Pago</b>.</p><p>Para corrigir, use o lápis. Para apagar, a lixeira.</p>"], ["Como o app faz as contas", "<p><b>Faturamento:</b> dinheiro que você ganhou e já recebeu.<br><b>Gastos:</b> despesas já pagas, incluindo compras no cartão.<br><b>Resultado líquido:</b> faturamento menos gastos.<br><b>Saldo da conta:</b> o que entrou menos o que saiu da conta, em todo o período.</p><p>Pendentes e cancelados não entram nas contas.</p><p>Exemplo: recebeu R$ 1.000, gastou R$ 300 e teve R$ 100 devolvidos. Os gastos ficam em R$ 200 e o resultado em R$ 800.</p>"], ["Cartão de crédito", "<p>Anote cada compra como saída, com a forma <b>Cartão de crédito</b> e a situação Pago. Ela conta como gasto, mas ainda não tira dinheiro da conta.</p><p>Quando pagar a fatura, registre em <b>Transações</b> uma saída com <b>Natureza: Pagamento de fatura</b>, para o gasto não contar duas vezes. Se você não anota as compras uma a uma, registre a fatura como <b>Despesa</b> comum.</p><p>Na tela <b>Cartões</b>, o limite e o valor utilizado são atualizados por você.</p>"], ["Transferências, reembolsos e estornos", "<p>Ao adicionar ou editar em <b>Transações</b>, escolha a <b>Natureza</b>:</p><ul><li><b>Transferência interna:</b> dinheiro que você moveu entre contas suas. Não é ganho nem gasto.</li><li><b>Reembolso / Estorno</b> numa entrada: uma compra foi devolvida. Reduz os gastos.</li><li><b>Reembolso / Estorno</b> numa saída: você devolveu dinheiro que tinha recebido. Reduz o faturamento.</li></ul>"], ["Importar o extrato do banco", "<ol><li>No aplicativo do banco, baixe o extrato em PDF.</li><li>No Monera, toque em <b>Importar extrato (PDF)</b> no topo (no celular, o ícone de folha).</li><li>Confira a lista: data, valor, categoria e tipo. Itens desmarcados podem ser repetidos ou ter falhado.</li><li>Toque em <b>Importar selecionados</b>.</li></ol><p>PDF escaneado (foto) não é lido. A leitura pode errar, então sempre confira antes de confirmar.</p>"], ["Para que serve cada tela", "<ul><li><b>Transações:</b> todos os lançamentos, com busca e filtros.</li><li><b>Faturamento</b> e <b>Despesas:</b> só ganhos ou só saídas.</li><li><b>Dívidas:</b> cadastre total, parcelas e vencimento. Ao pagar, edite e atualize o valor pago.</li><li><b>Vales:</b> saldo de vale-alimentação e outros créditos.</li><li><b>Assinaturas:</b> avisa sobre cobranças; não lança o gasto sozinha.</li><li><b>Metas:</b> quanto você quer juntar e até quando. A meta mensal de faturamento se altera no Dashboard.</li><li><b>Relatórios:</b> gráficos por mês e por categoria.</li><li><b>Configurações:</b> backup e dados da conta.</li></ul>"], ["Backup e privacidade", "<p>Com login, os dados vão para a nuvem. Espere aparecer <b>☁ Salvo</b> no topo antes de fechar. Sem internet, eles ficam guardados no aparelho.</p><p>Em <b>Configurações</b>, <b>Exportar JSON</b> faz uma cópia completa, <b>Importar dados</b> a traz de volta e <b>Exportar CSV</b> abre em planilha.</p><p>Use <b>Ocultar valores</b> quando houver gente por perto. Em aparelho de outra pessoa, lembre que os dados podem continuar no navegador mesmo após sair.</p><p><b>Apagar tudo</b> remove seus registros também da nuvem. Exporte um backup antes.</p>"], ["Dúvidas comuns", "<p><b>O saldo está negativo ou errado.</b> Verifique se você informou o saldo inicial, se há lançamentos repetidos e se a situação está correta.</p><p><b>Anotei e não apareceu no resumo.</b> Veja se está Pendente, se é de outro mês ou se é uma transferência.</p><p><b>O limite do cartão não aparece no total.</b> Limite não é dinheiro seu. Se quiser somá-lo, toque em <b>Cartões fora do total</b> no Dashboard.</p>"]];
