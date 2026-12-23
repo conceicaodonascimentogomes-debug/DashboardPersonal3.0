@@ -58,7 +58,7 @@ create table public.financial_transaction_links (
   foreign key (user_id, account_id)
     references public.financial_accounts(user_id, id) on delete restrict,
   foreign key (user_id, transfer_pair_id)
-    references public.financial_transfer_pairs(user_id, id) on delete set null,
+    references public.financial_transfer_pairs(user_id, id) on delete set null (transfer_pair_id),
   check (
     (duplicate_status = 'confirmed_duplicate' and duplicate_of_transaction_id is not null)
     or duplicate_status <> 'confirmed_duplicate'
@@ -139,6 +139,13 @@ create policy "Users read their reconciliation audit"
 create policy "Users append their reconciliation audit"
   on public.financial_reconciliation_audit for insert to authenticated
   with check ((select auth.uid()) = user_id and (select auth.uid()) = actor_user_id);
+
+revoke all on
+  public.financial_accounts,
+  public.financial_transfer_pairs,
+  public.financial_transaction_links,
+  public.financial_reconciliation_audit
+from anon, authenticated;
 
 grant select, insert, update, delete on
   public.financial_accounts,
