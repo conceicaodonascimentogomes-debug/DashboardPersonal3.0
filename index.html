@@ -308,6 +308,36 @@ body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none
   #bnav .fab{flex:0 0 54px!important;width:54px!important;height:54px!important;min-height:54px!important;margin:-22px 2px 0!important;padding:0!important;border:0!important;border-radius:18px!important;background:linear-gradient(145deg,#39e77b,#16a34a)!important;color:#05200f!important;box-shadow:0 9px 24px -8px #22c55eaa,inset 0 1px #ffffff70!important}
   #toasts{left:12px!important;right:12px!important;bottom:calc(86px + env(safe-area-inset-bottom))!important}
 }
+
+/* Centralização precisa dos textos nos cards de resumo mobile */
+@media screen and (max-width:700px){
+  #main > .grid.g4 > .card{
+    align-items:center!important;
+    text-align:center!important;
+  }
+  #main > .grid.g4 > .card > .mu,
+  #main > .grid.g4 > .card > .big{
+    width:100%!important;
+    display:block!important;
+    text-align:center!important;
+    align-self:center!important;
+    margin-left:auto!important;
+    margin-right:auto!important;
+  }
+  #main > .grid.g4 > .balance-card{
+    justify-content:center!important;
+    text-align:center!important;
+  }
+  #main > .grid.g4 > .balance-card > .big{
+    margin:13px auto 0!important;
+  }
+  #main > .grid.g4 > .card:nth-child(4){
+    flex-direction:column!important;
+    justify-content:center!important;
+    align-items:center!important;
+    gap:8px!important;
+  }
+}
 </style>
 </head>
 <body>
