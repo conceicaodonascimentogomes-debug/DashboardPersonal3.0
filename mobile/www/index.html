@@ -538,20 +538,7 @@ body.nv-home .nv-head{display:flex!important;flex-direction:column!important;ali
 <input type="file" id="imp" accept=".json" hidden>
 <input type="file" id="pdf" accept="application/pdf" hidden>
 
-<script type="module">
-  // Capacitor plugins are loaded only inside the Android app; browser login remains unchanged.
-  window.MONERA_NATIVE_READY = (async () => {
-    if (!window.Capacitor?.isNativePlatform?.()) return null;
-    const [appPlugin, browserPlugin] = await Promise.all([
-      import('https://esm.sh/@capacitor/app@7.1.0?bundle'),
-      import('https://esm.sh/@capacitor/browser@7.0.2?bundle')
-    ]);
-    return { App: appPlugin.App, Browser: browserPlugin.Browser };
-  })().catch(error => {
-    console.error('Não foi possível carregar os recursos nativos de autenticação:', error);
-    return null;
-  });
-</script>
+<script src="./native-auth.bundle.js"></script>
 <script>
 /* ===== CONFIGURAÇÕES ===== */
 const KEYB='kryper-finance-v2';let KEY=KEYB;
