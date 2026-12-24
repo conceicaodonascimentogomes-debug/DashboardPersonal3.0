@@ -56,8 +56,8 @@ jobs:
       - name: Verify native Browser plugin registration
         working-directory: mobile/android
         run: |
-          grep -R "BrowserPlugin" app/src/main/java app/build/generated 2>/dev/null || true
-          test -d app/build/intermediates
+          grep -q "capacitor-browser" capacitor.settings.gradle
+          grep -q "capacitor-browser" app/build.gradle
 
       - name: Build APK
         working-directory: mobile/android
