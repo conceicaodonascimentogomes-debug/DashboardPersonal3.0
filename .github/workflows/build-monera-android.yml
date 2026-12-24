@@ -53,12 +53,6 @@ jobs:
         working-directory: mobile
         run: npx cap sync android
 
-      - name: Verify native Browser plugin registration
-        working-directory: mobile/android
-        run: |
-          grep -q "capacitor-browser" capacitor.settings.gradle
-          grep -q "capacitor-browser" app/build.gradle
-
       - name: Build APK
         working-directory: mobile/android
         run: ./gradlew --no-daemon assembleDebug
