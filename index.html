@@ -501,6 +501,17 @@ body.nv-home .nv-head{display:flex!important;flex-direction:column!important;ali
 .nv-mid,.nv-bot{grid-template-columns:minmax(0,1fr)!important}
 .nv-mid .mf-card-title{flex-wrap:wrap;gap:10px}
 }
+
+.nv-fat,.nv-meta{display:none}
+@media(max-width:700px){
+.card.nv-fat{display:block;grid-column:1/-1;order:-3;background:#111b20;border-color:#13d88744}
+.nv-fh{display:flex;justify-content:space-between;align-items:center}.nv-fat>b{display:block;font-size:clamp(28px,10vw,44px);letter-spacing:-.04em;margin:4px 0 8px}.nv-fat svg{display:block;width:100%;height:auto}
+.nv-top .nv-bal{grid-column:auto;order:-2;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 10px}
+.nv-bal>i{width:40px;height:40px;border-radius:50%}.nv-bal>i svg.ic{width:22px;height:22px}.nv-bal>div{width:100%}.nv-bal b{font-size:clamp(15px,4.6vw,20px);overflow-wrap:anywhere}
+.nv-top .nv-kpi{display:none}.nv-top .nv-kpi.nv-exp{display:flex;order:-1}
+.card.nv-meta{display:flex;flex-direction:column;gap:6px;grid-column:1/-1;text-align:left;color:var(--tx);font:500 14px var(--font);cursor:pointer}
+.nv-meta em{color:#1fe08f;font-style:normal;font-size:20px}.nv-meta b{font-size:22px}.nv-meta div{display:flex;align-items:center;gap:10px}.nv-meta i{flex:1;height:10px;border-radius:9px;background:#ffffff1a;overflow:hidden}.nv-meta u{display:block;height:100%;background:#22d46f}.nv-meta small{color:#1fe08f}
+}
 </style>
 </head>
 <body>
@@ -538,20 +549,6 @@ body.nv-home .nv-head{display:flex!important;flex-direction:column!important;ali
 <input type="file" id="imp" accept=".json" hidden>
 <input type="file" id="pdf" accept="application/pdf" hidden>
 
-<script type="module">
-  // Capacitor plugins are loaded only inside the Android app; browser login remains unchanged.
-  window.MONERA_NATIVE_READY = (async () => {
-    if (!window.Capacitor?.isNativePlatform?.()) return null;
-    const [appPlugin, browserPlugin] = await Promise.all([
-      import('https://esm.sh/@capacitor/app@7.1.0?bundle'),
-      import('https://esm.sh/@capacitor/browser@7.0.2?bundle')
-    ]);
-    return { App: appPlugin.App, Browser: browserPlugin.Browser };
-  })().catch(error => {
-    console.error('Não foi possível carregar os recursos nativos de autenticação:', error);
-    return null;
-  });
-</script>
 <script>
 /* ===== CONFIGURAÇÕES ===== */
 const KEYB='kryper-finance-v2';let KEY=KEYB;
@@ -820,12 +817,20 @@ function dashboard(){const st=stats(),vl=sum(S.vouchers,x=>x.current),cd=sum(S.c
  let list=Object.entries(cats).filter(c=>c[0]!='Outros').sort((a,b)=>b[1]-a[1]);const top=list.slice(0,4),all=Object.values(cats).reduce((a,b)=>a+b,0),rest=all-top.reduce((a,c)=>a+c[1],0);if(rest>.005)top.push(['Outros',rest]);
  const cor=['#3d7bff','#ff8a2b','#35c95a','#9b4dff','#8e9bbd'];let ac=0;const cone=top.map((c,i)=>{const a=ac;ac+=c[1]/all*100;return`${cor[i]} ${a}% ${ac}%`}).join(),
  last=[...S.tx].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3),ds=n.toLocaleDateString('pt-BR',{day:'numeric',month:'short',year:'numeric'}).replace('.',''),
- kpi=(href,c,i,l,val,note)=>`<a class="card nv-kpi" href="${href}"><i style="background:${c}">${i}</i><span class="mu">${l}</span><b>${val}</b><small>${note}</small></a>`;
+ kpi=(href,c,i,l,val,note)=>`<a class="card nv-kpi ${l==='Despesas'?'nv-exp':''}" href="${href}"><i style="background:${c}">${i}</i><span class="mu">${l}</span><b>${val}</b><small>${note}</small></a>`;
+ const byDay=Array(n.getDate()).fill(0);S.tx.filter(t=>t.date.startsWith(st.m)).forEach(t=>{const d=+t.date.slice(8,10)-1;if(d<byDay.length)byDay[d]+=flow(t).inc/100||0});
+ let run=0;const acc=byDay.map(x=>run+=x),N=Math.min(9,acc.length),pts=Array.from({length:N},(_,i)=>acc[Math.round(i*(acc.length-1)/Math.max(1,N-1))]),mx=Math.max(...pts,1),
+ xy=(S.hide?pts.map(()=>0):pts).map((y,i)=>[6+i*308/Math.max(1,N-1),82-y/mx*70]),ln=xy.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(''),
+ pg=st.goal>0?Math.round(st.rev/st.goal*100):0,
+ hero=`<div class="card nv-fat"><div class="nv-fh"><span>Faturamento do Mês</span><small>${delta(st.rev,st.prev)}</small></div><b>${v(st.rev)}</b><svg viewBox="0 0 320 92" aria-hidden="true"><path fill="#13d88722" d="${ln}L${xy.at(-1)[0]} 92L6 92Z"/><path fill="none" stroke="#1fe08f" stroke-width="3" d="${ln}"/>${xy.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#1fe08f"/>`).join('')}</svg></div>`,
+ meta=`<button class="card nv-meta" data-a="goal"><span><em>◎</em> Meta do Mês</span><b>${st.goal>0?v(st.goal):'Definir meta'}</b><div><i><u style="width:${Math.min(pg,100)}%"></u></i><small>${pg}%</small></div></button>`;
  return{h:`<section class="mf-home-head nv-head"><div><h1>Olá, seja <em>bem-vindo</em> de volta!</h1><p>Aqui está um resumo da sua vida financeira.</p></div><div class="nv-actions"><div class="mf-date">${NVI.cal} ${n.getDate()} de ${n.toLocaleDateString('pt-BR',{month:'short'}).replace('.','').replace(/^./,c=>c.toUpperCase())} de ${n.getFullYear()}</div><button class="nv-bell" data-a="bell" aria-label="Alertas">${NVI.bell}${alerts().length?'<u></u>':''}</button><details class="nv-user"><summary aria-label="Menu da conta"><i>${NVI.user}</i>⌄</summary><div><button data-a="quick">Lançamento rápido</button><button data-a="pdf">Importar extrato (PDF)</button><button data-a="hide">${S.hide?'Mostrar':'Ocultar'} valores</button><a href="#vales">Vales</a><a href="#assinaturas">Assinaturas</a><a href="#ajuda">Ajuda</a></div></details></div></section>
  <section class="nv-top">
+  ${hero}
   <div class="card nv-bal"><i>${NVI.wal}</i><div><span>Saldo atual</span><b class="${tot<0?'r':''}">${v(tot)}</b><small>${delta(st.bal,pbal)} <span class="mu">em relação ao mês passado</span></small></div><svg viewBox="0 0 120 100" aria-hidden="true"><path fill="#13d88755" d="M8 66h22v34H8zM46 48h22v52H46zM84 30h22v70H84z"/><path fill="none" stroke="#13d887" stroke-width="5" d="M8 52 48 24l20 12 38-30M88 6h18v18"/></svg></div>
   ${kpi('#transacoes','#22b860','↓','Receitas',v(st.rev),delta(st.rev,st.prev))}
   ${kpi('#transacoes','#f04452','↑','Despesas',v(st.exp),delta(st.exp,prevExp,true))}
+  ${meta}
   ${kpi('#metas','#3d7bff',NVI.out.replace('M12 7v5l3 3','M12 12h.1M12 8a4 4 0 1 0 4 4'),'Metas',gl?`${done} de ${gl}`:'Nenhuma',gl?`<span style="color:#5b93ff">${Math.round(done/gl*100)}% concluídas</span>`:'<span class="mu">Crie sua primeira</span>')}
  </section>
  <section class="nv-mid">
@@ -1001,19 +1006,9 @@ const ACT={
     try{
       try{const j=await (await fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}})).json();
         if(j&&j.external&&j.external.google===false){LMSG=['err','O login com o Google ainda não foi ativado no Supabase (Authentication → Providers → Google).'];return drawLogin()}}catch(_){}
-      const isNative=!!window.Capacitor?.isNativePlatform?.();
-      if(isNative){
-        const native=await window.MONERA_NATIVE_READY;
-        if(!native)throw new Error('Não foi possível inicializar o login seguro do aplicativo. Verifique sua conexão e tente novamente.');
-        const {data,error}=await SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:'com.monera.financy://auth/callback',skipBrowserRedirect:true,queryParams:{prompt:'select_account'}}});
-        if(error)throw error;
-        if(!data?.url)throw new Error('O Supabase não retornou o endereço de autenticação do Google.');
-        await native.Browser.open({url:data.url});
-      }else{
-        const {error}=await SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
-        if(error){LMSG=['err',loginErr(error)];drawLogin()}
-      }
-    }catch(x){console.error('Falha no login Google Monera:',x);const detail=String(x?.message||x||'Erro desconhecido');LMSG=['err',detail.length>180?detail.slice(0,177)+'…':detail];drawLogin()}
+      const {error}=await SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
+      if(error){LMSG=['err',loginErr(error)];drawLogin()}
+    }catch(x){LMSG=['err','Sem conexão. Tente de novo.'];drawLogin()}
   },
   local:()=>{LOCAL=true;try{localStorage.setItem('kryper-local','1')}catch(e){}start()},
   togcard:()=>{S.incCard=S.incCard===false;save();render()},
@@ -1067,30 +1062,8 @@ ACT.doimpj=()=>{if(!IMPD)return;const mode=(document.querySelector('#mb [name=im
 window.addEventListener('hashchange',route);
 /* ===== LOGIN (Supabase Auth) ===== */
 const RECOVERY=/type=recovery/.test(location.hash);
-const SB_OK=!!(SB_URL&&SB_KEY),SB=(SB_OK&&window.supabase)?supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce',detectSessionInUrl:true}}):null;
+const SB_OK=!!(SB_URL&&SB_KEY),SB=(SB_OK&&window.supabase)?supabase.createClient(SB_URL,SB_KEY):null;
 let LM='in',LMSG=null,LOCAL=false;
-async function handleMoneraNativeAuthUrl(rawUrl){
-  let callback;
-  try{callback=new URL(rawUrl)}catch(_){return}
-  if(callback.protocol!=='com.monera.financy:'||callback.hostname!=='auth'||callback.pathname!=='/callback')return;
-  const native=await window.MONERA_NATIVE_READY;
-  try{await native?.Browser?.close()}catch(_){}
-  const code=callback.searchParams.get('code');
-  if(!code){const message=callback.searchParams.get('error_description')||callback.searchParams.get('error')||'Não foi possível concluir o login com o Google.';LMSG=['err',decodeURIComponent(message.replace(/\+/g,' '))];drawLogin();return}
-  if(!SB){LMSG=['err','Não foi possível conectar ao serviço de autenticação.'];drawLogin();return}
-  const {error}=await SB.auth.exchangeCodeForSession(code);
-  if(error){console.error('Falha ao concluir OAuth no Android:',error);LMSG=['err',loginErr(error)];drawLogin()}
-}
-async function initMoneraNativeAuth(){
-  if(!window.Capacitor?.isNativePlatform?.())return;
-  const native=await window.MONERA_NATIVE_READY;
-  if(!native){LMSG=['err','Não foi possível inicializar o retorno seguro do login. Atualize o aplicativo e tente novamente.'];return}
-  await native.App.addListener('appUrlOpen',event=>handleMoneraNativeAuthUrl(event.url));
-  const launch=await native.App.getLaunchUrl();
-  if(launch?.url)await handleMoneraNativeAuthUrl(launch.url);
-}
-initMoneraNativeAuth().catch(error=>console.error('Falha ao iniciar deep link OAuth:',error));
-
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const LT={in:['Entrar','Acesse suas finanças de qualquer lugar.','Entrar'],up:['Criar conta','Crie sua conta para começar.','Criar conta'],reset:['Recuperar senha','Enviaremos um link para o seu e-mail.','Enviar link'],recover:['Nova senha','Escolha uma nova senha.','Salvar nova senha']};
 const loginErr=e=>{const m=(e&&e.message)||'';return /invalid login/i.test(m)?'E-mail ou senha incorretos.':/not confirmed/i.test(m)?'Confirme seu e-mail antes de entrar.':/already (been )?registered/i.test(m)?'Este e-mail já tem cadastro. Faça login.':/rate limit|too many/i.test(m)?'Muitas tentativas. Aguarde um pouco e tente de novo.':/provider is not enabled|unsupported provider/i.test(m)?'O login com o Google ainda não foi ativado no Supabase.':/password/i.test(m)?'Senha inválida. Use pelo menos 6 caracteres.':/fetch|network/i.test(m)?'Sem conexão. Tente de novo.':'Não foi possível concluir. Tente novamente.'};
