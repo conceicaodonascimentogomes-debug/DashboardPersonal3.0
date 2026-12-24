@@ -13,3 +13,5 @@ Projeto Android recriado do zero com Capacitor 7.
 O workflow `.github/workflows/build-monera-android.yml` cria o projeto Android limpo, sincroniza os plugins nativos e gera APK debug.
 
 Build automatizado habilitado para a branch de reconstrução Android 2.0.
+
+Verificação do registro nativo do plugin Browser ajustada.
