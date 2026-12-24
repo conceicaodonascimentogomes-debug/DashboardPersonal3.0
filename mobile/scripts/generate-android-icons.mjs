@@ -22,7 +22,7 @@ for (const [density, size] of Object.entries(sizes)) {
 }
 for (const [density, size] of Object.entries(foregroundSizes)) {
   const dir = path.join(root, `mipmap-${density}`);
-  await writePng(path.join(dir, 'ic_launcher_foreground.png'), size);
+  await writePng(path.join(dir, 'ic_launcher_foreground.png'), size, null, true);
 }
 const adaptive = path.join(root, 'mipmap-anydpi-v26');
 fs.mkdirSync(adaptive, { recursive: true });
