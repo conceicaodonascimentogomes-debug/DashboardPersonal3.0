@@ -1,0 +1,20 @@
+{
+  "name": "monera-financy-android",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Aplicativo Android nativo do Monera Financy com dashboard local e plugins Capacitor",
+  "scripts": {
+    "android": "cap open android",
+    "sync": "cap sync android",
+    "build": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/app": "^7.1.0",
+    "@capacitor/browser": "^7.0.2",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
