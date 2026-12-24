@@ -41,6 +41,10 @@ jobs:
         working-directory: mobile
         run: npm install --no-audit --no-fund
 
+      - name: Bundle local native Capacitor plugins
+        working-directory: mobile
+        run: npx esbuild native-auth.js --bundle --format=iife --outfile=www/native-auth.bundle.js
+
       - name: Create fresh Android project
         working-directory: mobile
         run: npx cap add android
