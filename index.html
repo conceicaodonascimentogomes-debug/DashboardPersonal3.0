@@ -543,8 +543,8 @@ body.nv-home .nv-head{display:flex!important;flex-direction:column!important;ali
   window.MONERA_NATIVE_READY = (async () => {
     if (!window.Capacitor?.isNativePlatform?.()) return null;
     const [appPlugin, browserPlugin] = await Promise.all([
-      import('https://esm.sh/@capacitor/app@7.1.0?external=@capacitor/core'),
-      import('https://esm.sh/@capacitor/browser@7.0.2?external=@capacitor/core')
+      import('https://esm.sh/@capacitor/app@7.1.0?bundle'),
+      import('https://esm.sh/@capacitor/browser@7.0.2?bundle')
     ]);
     return { App: appPlugin.App, Browser: browserPlugin.Browser };
   })().catch(error => {
@@ -1013,7 +1013,7 @@ const ACT={
         const {error}=await SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
         if(error){LMSG=['err',loginErr(error)];drawLogin()}
       }
-    }catch(x){LMSG=['err','Sem conexão. Tente de novo.'];drawLogin()}
+    }catch(x){console.error('Falha no login Google Monera:',x);const detail=String(x?.message||x||'Erro desconhecido');LMSG=['err',detail.length>180?detail.slice(0,177)+'…':detail];drawLogin()}
   },
   local:()=>{LOCAL=true;try{localStorage.setItem('kryper-local','1')}catch(e){}start()},
   togcard:()=>{S.incCard=S.incCard===false;save();render()},
