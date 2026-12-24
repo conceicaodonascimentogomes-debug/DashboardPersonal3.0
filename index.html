@@ -502,6 +502,20 @@ body.nv-home .nv-head{display:flex!important;flex-direction:column!important;ali
 .nv-mid .mf-card-title{flex-wrap:wrap;gap:10px}
 }
 </style>
+<script type="module">
+  // Capacitor plugins are loaded only inside the Android app; browser login remains unchanged.
+  window.MONERA_NATIVE_READY = (async () => {
+    if (!window.Capacitor?.isNativePlatform?.()) return null;
+    const [appPlugin, browserPlugin] = await Promise.all([
+      import('https://esm.sh/@capacitor/app@7.1.0?external=@capacitor/core'),
+      import('https://esm.sh/@capacitor/browser@7.0.2?external=@capacitor/core')
+    ]);
+    return { App: appPlugin.App, Browser: browserPlugin.Browser };
+  })().catch(error => {
+    console.error('Não foi possível carregar os recursos nativos de autenticação:', error);
+    return null;
+  });
+</script>
 </head>
 <body>
 <div class="app">
@@ -987,8 +1001,18 @@ const ACT={
     try{
       try{const j=await (await fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}})).json();
         if(j&&j.external&&j.external.google===false){LMSG=['err','O login com o Google ainda não foi ativado no Supabase (Authentication → Providers → Google).'];return drawLogin()}}catch(_){}
-      const {error}=await SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
-      if(error){LMSG=['err',loginErr(error)];drawLogin()}
+      const isNative=!!window.Capacitor?.isNativePlatform?.();
+      if(isNative){
+        const native=await window.MONERA_NATIVE_READY;
+        if(!native)throw new Error('Não foi possível inicializar o login seguro do aplicativo. Verifique sua conexão e tente novamente.');
+        const {data,error}=await SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:'com.monera.financy://auth/callback',skipBrowserRedirect:true,queryParams:{prompt:'select_account'}}});
+        if(error)throw error;
+        if(!data?.url)throw new Error('O Supabase não retornou o endereço de autenticação do Google.');
+        await native.Browser.open({url:data.url});
+      }else{
+        const {error}=await SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
+        if(error){LMSG=['err',loginErr(error)];drawLogin()}
+      }
     }catch(x){LMSG=['err','Sem conexão. Tente de novo.'];drawLogin()}
   },
   local:()=>{LOCAL=true;try{localStorage.setItem('kryper-local','1')}catch(e){}start()},
@@ -1043,7 +1067,28 @@ ACT.doimpj=()=>{if(!IMPD)return;const mode=(document.querySelector('#mb [name=im
 window.addEventListener('hashchange',route);
 /* ===== LOGIN (Supabase Auth) ===== */
 const RECOVERY=/type=recovery/.test(location.hash);
-const SB_OK=!!(SB_URL&&SB_KEY),SB=(SB_OK&&window.supabase)?supabase.createClient(SB_URL,SB_KEY):null;
+const SB_OK=!!(SB_URL&&SB_KEY),SB=(SB_OK&&window.supabase)?supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce',detectSessionInUrl:true}}):null;
+async function handleMoneraNativeAuthUrl(rawUrl){
+  let callback;
+  try{callback=new URL(rawUrl)}catch(_){return}
+  if(callback.protocol!=='com.monera.financy:'||callback.hostname!=='auth'||callback.pathname!=='/callback')return;
+  const native=await window.MONERA_NATIVE_READY;
+  try{await native?.Browser?.close()}catch(_){}
+  const code=callback.searchParams.get('code');
+  if(!code){const message=callback.searchParams.get('error_description')||callback.searchParams.get('error')||'Não foi possível concluir o login com o Google.';LMSG=['err',decodeURIComponent(message.replace(/\+/g,' '))];drawLogin();return}
+  if(!SB){LMSG=['err','Não foi possível conectar ao serviço de autenticação.'];drawLogin();return}
+  const {error}=await SB.auth.exchangeCodeForSession(code);
+  if(error){console.error('Falha ao concluir OAuth no Android:',error);LMSG=['err',loginErr(error)];drawLogin()}
+}
+async function initMoneraNativeAuth(){
+  if(!window.Capacitor?.isNativePlatform?.())return;
+  const native=await window.MONERA_NATIVE_READY;
+  if(!native){LMSG=['err','Não foi possível inicializar o retorno seguro do login. Atualize o aplicativo e tente novamente.'];return}
+  await native.App.addListener('appUrlOpen',event=>handleMoneraNativeAuthUrl(event.url));
+  const launch=await native.App.getLaunchUrl();
+  if(launch?.url)await handleMoneraNativeAuthUrl(launch.url);
+}
+initMoneraNativeAuth().catch(error=>console.error('Falha ao iniciar deep link OAuth:',error));
 let LM='in',LMSG=null,LOCAL=false;
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const LT={in:['Entrar','Acesse suas finanças de qualquer lugar.','Entrar'],up:['Criar conta','Crie sua conta para começar.','Criar conta'],reset:['Recuperar senha','Enviaremos um link para o seu e-mail.','Enviar link'],recover:['Nova senha','Escolha uma nova senha.','Salvar nova senha']};
