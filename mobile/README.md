@@ -17,3 +17,5 @@ Build automatizado habilitado para a branch de reconstrução Android 2.0.
 Verificação do registro nativo do plugin Browser ajustada.
 
 Novo disparo após correção da etapa de verificação.
+
+Build reexecutado após simplificação da validação do plugin.
