@@ -15,3 +15,5 @@ O workflow `.github/workflows/build-monera-android.yml` cria o projeto Android l
 Build automatizado habilitado para a branch de reconstrução Android 2.0.
 
 Verificação do registro nativo do plugin Browser ajustada.
+
+Novo disparo após correção da etapa de verificação.
