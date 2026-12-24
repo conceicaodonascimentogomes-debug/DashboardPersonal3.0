@@ -19,3 +19,5 @@ Verificação do registro nativo do plugin Browser ajustada.
 Novo disparo após correção da etapa de verificação.
 
 Build reexecutado após simplificação da validação do plugin.
+
+Plugins Capacitor App e Browser empacotados localmente com esbuild; removidas importações CDN esm.sh do WebView.
