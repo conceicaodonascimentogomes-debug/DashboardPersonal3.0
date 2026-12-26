@@ -818,7 +818,7 @@ function dashboard(){const st=stats(),vl=sum(S.vouchers,x=>x.current),cd=sum(S.c
  const cor=['#3d7bff','#ff8a2b','#35c95a','#9b4dff','#8e9bbd'];let ac=0;const cone=top.map((c,i)=>{const a=ac;ac+=c[1]/all*100;return`${cor[i]} ${a}% ${ac}%`}).join(),
  last=[...S.tx].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3),ds=n.toLocaleDateString('pt-BR',{day:'numeric',month:'short',year:'numeric'}).replace('.',''),
  kpi=(href,c,i,l,val,note)=>`<a class="card nv-kpi ${l==='Despesas'?'nv-exp':''}" href="${href}"><i style="background:${c}">${i}</i><span class="mu">${l}</span><b>${val}</b><small>${note}</small></a>`;
- const byDay=Array(n.getDate()).fill(0);S.tx.filter(t=>t.date.startsWith(st.m)).forEach(t=>{const d=+t.date.slice(8,10)-1;if(d<byDay.length)byDay[d]+=flow(t).inc/100||0});
+ const byDay=Array(n.getDate()).fill(0);S.tx.filter(t=>t.date.startsWith(st.m)).forEach(t=>{const d=+t.date.slice(8,10)-1;if(d<byDay.length)byDay[d]+=flow(t).rev/100||0});
  let run=0;const acc=byDay.map(x=>run+=x),N=Math.min(9,acc.length),pts=Array.from({length:N},(_,i)=>acc[Math.round(i*(acc.length-1)/Math.max(1,N-1))]),mx=Math.max(...pts,1),
  xy=(S.hide?pts.map(()=>0):pts).map((y,i)=>[6+i*308/Math.max(1,N-1),82-y/mx*70]),ln=xy.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(''),
  pg=st.goal>0?Math.round(st.rev/st.goal*100):0,
