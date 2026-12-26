@@ -530,6 +530,7 @@ body.nv-home .nv-head{display:flex!important;flex-direction:column!important;ali
 .mai-msg.ai{align-self:flex-start;background:var(--bg);border:1px solid var(--ln);border-top-left-radius:5px}
 .mai-msg.user{align-self:flex-end;background:linear-gradient(135deg,#6d5ce7,#5145c7);color:#fff;border-top-right-radius:5px}
 .mai-msg .mai-label{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.65;margin-bottom:4px}
+.mai-rich-heading{font-size:14px;margin:8px 0 4px;color:var(--tx)}.mai-rich-list{padding-left:8px;margin:2px 0}.mai-rich-gap{height:7px}.mai-msg.ai strong{font-weight:750;color:var(--tx)}
 .mai-welcome{margin:auto;text-align:center;max-width:510px;padding:24px 10px}
 .mai-welcome .mai-orb{width:48px;height:48px;font-size:24px;margin:0 auto 13px}
 .mai-welcome h3{font-size:17px;margin:0 0 7px}.mai-welcome p{font-size:12px;line-height:1.6;color:var(--mu);margin:0}
@@ -1016,8 +1017,16 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};if(d.ty!
   if(d.e!==undefined&&P[d.e]){const f=d.f;P[d.e][f]=f=='val'?num(t.value):t.value;t.removeAttribute('aria-invalid')}});
 
 
+function moneraFormat(value){
+ return String(value??'').split(/\r?\n/).map(line=>{
+  const safe=esc(line).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  if(/^###?\s/.test(safe))return '<h4 class="mai-rich-heading">'+safe.replace(/^###?\s/,'')+'</h4>';
+  if(/^[-•]\s/.test(safe))return '<div class="mai-rich-list">• '+safe.replace(/^[-•]\s/,'')+'</div>';
+  return safe||'<div class="mai-rich-gap"></div>';
+ }).join('<br>');
+}
 function moneraAI(){
- const msgs=MONERA_HISTORY.map(m=>'<div class="mai-msg '+(m.role==='user'?'user':'ai')+'"><div class="mai-label">'+(m.role==='user'?'Você':'Monera AI')+'</div>'+esc(m.content)+'</div>').join('');
+ const msgs=MONERA_HISTORY.map(m=>'<div class="mai-msg '+(m.role==='user'?'user':'ai')+'"><div class="mai-label">'+(m.role==='user'?'Você':'Monera AI')+'</div>'+(m.role==='user'?esc(m.content):moneraFormat(m.content))+'</div>').join('');
  const pendingDetails=MONERA_PENDING?(MONERA_PENDING.kind==='add_transaction'?((MONERA_PENDING.direction==='income'?'Receita':'Despesa')+' · '+String(MONERA_PENDING.name||'')+' · '+money(MONERA_PENDING.amount||0)+' · '+String(MONERA_PENDING.category||'Outros')+' · '+String(MONERA_PENDING.date||'Hoje')+' · '+String(MONERA_PENDING.status||'A confirmar')):('Meta: '+String(MONERA_PENDING.name||'')+' · Alvo: '+money(MONERA_PENDING.target||0)+' · Atual: '+money(MONERA_PENDING.current||0)+' · Prazo: '+String(MONERA_PENDING.deadline||'Não informado'))):'';
  const pending=MONERA_PENDING?'<div class="mai-action"><b>Confirmar operação: '+esc(MONERA_PENDING.kind==='add_transaction'?'Novo lançamento':'Nova meta financeira')+'</b><p>'+esc(MONERA_PENDING.description||'Revise todos os dados abaixo antes de continuar.')+'<br>'+pendingDetails+'</p><div class="mai-actions"><button class="mai-confirm" data-moni-confirm>Confirmar e salvar</button><button class="mai-cancel" data-moni-cancel>Cancelar</button></div></div>':'';
  const welcome='<div class="mai-welcome"><div class="mai-orb">✦</div><h3>Olá! Eu sou o Monera AI.</h3><p>Seu assistente de gestão financeira. Posso analisar receitas, despesas, dívidas, cartões, metas, vales e assinaturas usando os dados registrados no seu Monera.</p></div>';
