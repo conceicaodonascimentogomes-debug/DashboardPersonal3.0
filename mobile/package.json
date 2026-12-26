@@ -1,6 +1,6 @@
 {
   "name": "monera-financy-android",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Aplicativo Android nativo do Monera Financy com dashboard local e plugins Capacitor",
   "scripts": {
