@@ -21,3 +21,9 @@ Novo disparo após correção da etapa de verificação.
 Build reexecutado após simplificação da validação do plugin.
 
 Plugins Capacitor App e Browser empacotados localmente com esbuild; removidas importações CDN esm.sh do WebView.
+
+
+## Atualização visual 2.1.0
+- Interface mobile refinada com hierarquia visual, cartões de resumo, navegação inferior e modais atualizados.
+- Mantidos o fluxo de autenticação Google, o callback nativo, a integração Supabase e a verificação de acesso Premium.
+- Build Android gerado pelo GitHub Actions na branch de reconstrução.
