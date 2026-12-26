@@ -55,7 +55,7 @@ function currentBrazilMonth(): string {
   return year + "-" + month;
 }
 
-function buildFinancialContext(raw: unknown) {
+function buildFinancialContext(raw: unknown, accounts: unknown[] = []) {
   let state: Record<string, any> = {};
   try {
     state = typeof raw === "string" ? JSON.parse(raw) : (raw && typeof raw === "object" ? raw as Record<string, any> : {});
@@ -130,6 +130,13 @@ function buildFinancialContext(raw: unknown) {
       .map(([category, amount]) => ({ category, amount: Math.round(amount * 100) / 100 }))
       .sort((a, b) => b.amount - a.amount),
     recentTransactions,
+    financialAccounts: accounts.map((account: any) => ({
+      name: String(account.name || "").slice(0, 80),
+      institution: String(account.institution || "").slice(0, 80),
+      type: String(account.account_type || "other"),
+      active: account.active === true,
+      ownershipConfirmed: account.ownership_confirmed === true,
+    })),
     debts: safeRows("debts", ["name", "total", "paid", "due", "parcels", "pp"]),
     cards: safeRows("cards", ["name", "bank", "limit", "used", "close", "due"]),
     goals: safeRows("goals", ["name", "target", "current", "deadline", "desc"]),
@@ -174,7 +181,17 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Não foi possível consultar seus dados financeiros com segurança." }, 500);
     }
 
-    const financialContext = buildFinancialContext(row?.data ?? null);
+    const { data: accounts, error: accountsError } = await supabase
+      .from("financial_accounts")
+      .select("name,institution,account_type,active,ownership_confirmed")
+      .eq("user_id", authData.user.id)
+      .limit(50);
+    if (accountsError) {
+      console.error("Monera AI: falha ao consultar contas financeiras do usuário:", accountsError.code);
+      return json({ error: "Não foi possível consultar suas contas financeiras com segurança." }, 500);
+    }
+
+    const financialContext = buildFinancialContext(row?.data ?? null, accounts ?? []);
     const history = Array.isArray(body.history)
       ? body.history.slice(-8).filter((item: any) =>
           item && (item.role === "user" || item.role === "assistant") &&
