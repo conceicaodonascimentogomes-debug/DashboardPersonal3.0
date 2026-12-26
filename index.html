@@ -512,6 +512,44 @@ body.nv-home .nv-head{display:flex!important;flex-direction:column!important;ali
 .card.nv-meta{display:flex;flex-direction:column;gap:6px;grid-column:1/-1;text-align:left;color:var(--tx);font:500 14px var(--font);cursor:pointer}
 .nv-meta em{color:#1fe08f;font-style:normal;font-size:20px}.nv-meta b{font-size:22px}.nv-meta div{display:flex;align-items:center;gap:10px}.nv-meta i{flex:1;height:10px;border-radius:9px;background:#ffffff1a;overflow:hidden}.nv-meta u{display:block;height:100%;background:#22d46f}.nv-meta small{color:#1fe08f}
 }
+
+/* ===== Monera AI ===== */
+.mai-wrap{max-width:1040px;margin:0 auto;padding:4px 0 28px;color:var(--tx)}
+.mai-hero{position:relative;overflow:hidden;border:1px solid rgba(139,92,246,.28);border-radius:22px;padding:25px;background:radial-gradient(ellipse at 90% 0%,rgba(124,58,237,.23),transparent 48%),linear-gradient(135deg,#111827,#0b1020 62%,#111827);margin-bottom:18px}
+.mai-hero:after{content:"";position:absolute;width:220px;height:220px;border:1px solid rgba(167,139,250,.14);border-radius:50%;right:-70px;top:-100px;box-shadow:0 0 0 24px rgba(139,92,246,.035),0 0 0 48px rgba(139,92,246,.025)}
+.mai-kicker{display:inline-flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#c4b5fd;font-weight:700}
+.mai-orb{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#8b5cf6,#4f46e5);color:white;box-shadow:0 8px 24px #4f46e544;font-size:20px}
+.mai-hero h2{margin:13px 0 7px;color:#fff;font-size:clamp(23px,4vw,31px);letter-spacing:-.04em}
+.mai-hero p{margin:0;color:#cbd5e1;max-width:650px;line-height:1.65;font-size:13px}
+.mai-panel{border:1px solid var(--ln);border-radius:20px;background:var(--card,var(--bg2));overflow:hidden;min-height:440px;display:flex;flex-direction:column}
+.mai-top{display:flex;align-items:center;gap:11px;padding:15px 18px;border-bottom:1px solid var(--ln)}
+.mai-top b{display:block;font-size:13px}.mai-top small{display:block;color:var(--mu);font-size:11px;margin-top:3px}
+.mai-online{width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block;margin-right:5px;box-shadow:0 0 0 3px #22c55e22}
+.mai-messages{padding:20px;display:flex;flex-direction:column;gap:15px;min-height:300px;max-height:540px;overflow:auto}
+.mai-msg{max-width:min(82%,680px);padding:12px 15px;border-radius:15px;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.mai-msg.ai{align-self:flex-start;background:var(--bg);border:1px solid var(--ln);border-top-left-radius:5px}
+.mai-msg.user{align-self:flex-end;background:linear-gradient(135deg,#6d5ce7,#5145c7);color:#fff;border-top-right-radius:5px}
+.mai-msg .mai-label{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.65;margin-bottom:4px}
+.mai-welcome{margin:auto;text-align:center;max-width:510px;padding:24px 10px}
+.mai-welcome .mai-orb{width:48px;height:48px;font-size:24px;margin:0 auto 13px}
+.mai-welcome h3{font-size:17px;margin:0 0 7px}.mai-welcome p{font-size:12px;line-height:1.6;color:var(--mu);margin:0}
+.mai-prompts{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 15px}
+.mai-prompts button{font-size:11px;border:1px solid var(--ln);border-radius:999px;padding:8px 12px;background:transparent;color:var(--tx);cursor:pointer}
+.mai-prompts button:hover{border-color:#8b5cf6;color:#a78bfa}
+.mai-compose{padding:13px 15px;border-top:1px solid var(--ln);display:flex;align-items:flex-end;gap:10px}
+.mai-compose textarea{flex:1;resize:vertical;min-height:46px;max-height:130px;border:1px solid var(--ln);border-radius:13px;background:var(--bg);color:var(--tx);padding:12px 13px;font:inherit;font-size:13px;outline:none}
+.mai-compose textarea:focus{border-color:#8b5cf6;box-shadow:0 0 0 3px #8b5cf622}
+.mai-send{height:46px;min-width:48px;border:0;border-radius:13px;background:linear-gradient(135deg,#8b5cf6,#4f46e5);color:#fff;font-weight:700;cursor:pointer}
+.mai-send:disabled{opacity:.5;cursor:wait}
+.mai-disclaimer{font-size:10px;color:var(--mu);padding:0 17px 13px;line-height:1.5}
+.mai-action{margin:0 18px 16px;padding:14px;border:1px solid rgba(139,92,246,.35);border-radius:14px;background:rgba(139,92,246,.07)}
+.mai-action b{display:block;font-size:12px;margin-bottom:5px}.mai-action p{font-size:12px;color:var(--mu);line-height:1.5;margin:0 0 12px}
+.mai-action .mai-actions{display:flex;gap:8px;flex-wrap:wrap}
+.mai-action button{border-radius:9px;padding:9px 13px;font-size:12px;font-weight:700;cursor:pointer}
+.mai-confirm{border:0;background:#7c3aed;color:white}.mai-cancel{border:1px solid var(--ln);background:transparent;color:var(--tx)}
+.mai-error{color:#f87171;font-size:12px;padding:0 18px 12px}
+@media(max-width:640px){.mai-wrap{padding:0 0 20px}.mai-hero{padding:20px 17px;border-radius:17px}.mai-panel{border-radius:16px;min-height:calc(100dvh - 270px)}.mai-messages{padding:14px;min-height:280px}.mai-msg{max-width:92%}.mai-prompts{padding:0 12px 12px}.mai-compose{padding:11px}.mai-disclaimer{padding:0 12px 12px}}
+
 </style>
 </head>
 <body>
@@ -586,6 +624,7 @@ function checkTx(x,old){
 const PER={Mensal:1,Trimestral:3,Semestral:6,Anual:12};
 const IC=p=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
 const ROUTES=[['dashboard','Dashboard',IC('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>')],['transacoes','Transações',IC('<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>')],['faturamento','Faturamento',IC('<path d="M7 17 17 7M8 7h9v9"/>')],['despesas','Despesas',IC('<path d="M7 7l10 10M17 8v9H8"/>')],['dividas','Dívidas',IC('<path d="M12 3v18M5 7h14M5 7l-3 8a3.5 3.5 0 0 0 6 0L5 7zM19 7l-3 8a3.5 3.5 0 0 0 6 0l-3-8z"/>')],['cartoes','Cartões',IC('<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/>')],['vales','Vales',IC('<path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3v3zM13 6v12" stroke-dasharray="2 2.5"/>')],['assinaturas','Assinaturas',IC('<path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3M18 3v4h-4M6 21v-4h4"/>')],['metas','Metas',IC('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>')],['relatorios','Relatórios',IC('<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>')],['ajuda','Manual',IC('<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>')],['config','Configurações',IC('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>')]];
+ROUTES.push(['monera-ai','Monera AI',IC('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>')]);
 const PC={Pago:'g',Recebido:'g','Em dia':'g',Quitada:'g',Ativa:'g',Pendente:'y','Próxima do vencimento':'y',Atrasada:'r',Pausada:'','Cancelada / Erro':''};
 
 /* ===== FUNÇÕES ===== */
@@ -976,17 +1015,27 @@ $('#pdf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};if(d.ty!==undefined&&P[d.ty]){const v=t.value,x=P[d.ty];x.isRefund=v=='ref'||v=='rev';x.transfer=v=='tin'||v=='tout';x.bill=v=='bill';x.type=['in','ref','tin'].includes(v)?'in':'out'}
   if(d.e!==undefined&&P[d.e]){const f=d.f;P[d.e][f]=f=='val'?num(t.value):t.value;t.removeAttribute('aria-invalid')}});
 
+
+function moneraAI(){
+ const msgs=MONERA_HISTORY.map(m=>'<div class="mai-msg '+(m.role==='user'?'user':'ai')+'"><div class="mai-label">'+(m.role==='user'?'Você':'Monera AI')+'</div>'+esc(m.content)+'</div>').join('');
+ const pendingDetails=MONERA_PENDING?(MONERA_PENDING.kind==='add_transaction'?((MONERA_PENDING.direction==='income'?'Receita':'Despesa')+' · '+String(MONERA_PENDING.name||'')+' · '+money(MONERA_PENDING.amount||0)+' · '+String(MONERA_PENDING.category||'Outros')+' · '+String(MONERA_PENDING.date||'Hoje')+' · '+String(MONERA_PENDING.status||'A confirmar')):('Meta: '+String(MONERA_PENDING.name||'')+' · Alvo: '+money(MONERA_PENDING.target||0)+' · Atual: '+money(MONERA_PENDING.current||0)+' · Prazo: '+String(MONERA_PENDING.deadline||'Não informado'))):'';
+ const pending=MONERA_PENDING?'<div class="mai-action"><b>Confirmar operação: '+esc(MONERA_PENDING.kind==='add_transaction'?'Novo lançamento':'Nova meta financeira')+'</b><p>'+esc(MONERA_PENDING.description||'Revise todos os dados abaixo antes de continuar.')+'<br>'+pendingDetails+'</p><div class="mai-actions"><button class="mai-confirm" data-moni-confirm>Confirmar e salvar</button><button class="mai-cancel" data-moni-cancel>Cancelar</button></div></div>':'';
+ const welcome='<div class="mai-welcome"><div class="mai-orb">✦</div><h3>Olá! Eu sou o Monera AI.</h3><p>Seu assistente de gestão financeira. Posso analisar receitas, despesas, dívidas, cartões, metas, vales e assinaturas usando os dados registrados no seu Monera.</p></div>';
+ return {h:'<section class="mai-wrap"><div class="mai-hero"><div class="mai-kicker"><span class="mai-orb">✦</span> Inteligência financeira</div><h2>Suas finanças, com mais clareza.</h2><p>Converse com seu assistente, entenda seus números e transforme informações financeiras em decisões mais conscientes.</p></div><div class="mai-panel"><div class="mai-top"><span class="mai-orb">✦</span><div><b>Monera AI</b><small><span class="mai-online"></span>Assistente financeiro conectado</small></div></div><div class="mai-messages" id="mai-messages">'+(msgs||welcome)+'</div>'+pending+'<div class="mai-prompts">'+['Analise minhas finanças deste mês','Onde estou gastando mais?','Como posso organizar minhas dívidas?','Como estão minhas metas financeiras?'].map((x,i)=>'<button type="button" data-moni-prompt="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div><form class="mai-compose" id="monera-ai-form"><textarea id="monera-ai-input" maxlength="1500" placeholder="Pergunte algo sobre suas finanças..." aria-label="Mensagem para o Monera AI"></textarea><button class="mai-send" type="submit" id="mai-send" aria-label="Enviar mensagem">↑</button></form><div class="mai-disclaimer">As respostas usam os dados registrados na sua conta. Para responder, um resumo financeiro é enviado à OpenAI. Operações só são salvas após sua confirmação.</div><div id="mai-error" class="mai-error" hidden></div></div></section>'};
+}
+
 /* ===== NAVEGAÇÃO / RENDER ===== */
 let V='dashboard';
 function render(){document.body.classList.toggle('nv-home',V=='dashboard');{const e=$('#nvplan');if(e)e.hidden=!USER||!!document.getElementById('billing-gate')}document.querySelectorAll('[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v==V));
-  const f=V=='ajuda'?manual():V=='dashboard'?dashboard():V=='relatorios'?reports():V=='config'?settings():listView(V);
+  const f=V=='monera-ai'?moneraAI():V=='ajuda'?manual():V=='dashboard'?dashboard():V=='relatorios'?reports():V=='config'?settings():listView(V);
   $('#main').innerHTML=f.h;f.after&&f.after();updBell();$('#pn').textContent=S.user;$('#av').textContent=(S.user[0]||'V').toUpperCase();$('#pm').textContent=USER?USER.email:'Modo local (sem nuvem)';$('#hb').innerHTML=S.hide?'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl"> Mostrar valores</span>':'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl"> Ocultar valores</span>';$('#hb').setAttribute('aria-label',S.hide?'Mostrar valores':'Ocultar valores')}
 const refresh=()=>V=='dashboard'||!LV[V]?render():(drawRows(),updBell());
 const updBell=()=>$('#bn').textContent=alerts().length;
 function route(){if(document.getElementById('billing-gate'))return;const h=location.hash.slice(1);V=ROUTES.some(r=>r[0]==h)?h:'dashboard';$('#side').classList.remove('open');render()}
 const NV=p=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
 const NVI={home:NV('<path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/>'),in:NV('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'),out:NV('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>'),acc:NV('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3h8M4 10h16M9 14h6"/>'),card:NV('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>'),debt:NV('<circle cx="12" cy="7" r="4"/><rect x="4" y="13" width="16" height="7" rx="3"/>'),goal:NV('<path d="M4 17l5-6 4 3 7-8M15 6h5v5"/>'),rep:NV('<path d="M5 20v-8M12 20V4M19 20V9"/>'),cfg:NV('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'),out2:NV('<path d="M10 4H4v16h6M15 8l4 4-4 4M19 12H9"/>'),crown:NV('<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>'),cal:NV('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'),bell:NV('<path d="M6 9a6 6 0 0 1 12 0c0 6 2 8 2 8H4s2-2 2-8M10 21h4"/>'),user:NV('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0z"/>'),wal:NV('<path d="M4 7h15v13H4zM4 7l11-3v3M14 12h6v4h-6z"/>')};
-$('#nav').innerHTML=[['dashboard','Início','home'],['faturamento','Receitas','in'],['despesas','Despesas','out'],['transacoes','Contas','acc'],['cartoes','Cartões','card'],['dividas','Dívidas','debt'],['metas','Metas','goal'],['relatorios','Relatórios','rep'],['config','Configurações','cfg']].map(([k,l,i])=>`<a href="#${k}" data-v="${k}"><span class="i">${NVI[i]}</span><span class="t">${l}</span></a>`).join('');
+NVI.ai=NV('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>');
+$('#nav').innerHTML=[['dashboard','Início','home'],['faturamento','Receitas','in'],['despesas','Despesas','out'],['transacoes','Contas','acc'],['cartoes','Cartões','card'],['dividas','Dívidas','debt'],['metas','Metas','goal'],['relatorios','Relatórios','rep'],['monera-ai','Monera AI','ai'],['config','Configurações','cfg']].map(([k,l,i])=>`<a href="#${k}" data-v="${k}"><span class="i">${NVI[i]}</span><span class="t">${l}</span></a>`).join('');
 $('#side').insertAdjacentHTML('beforeend',`<div class="nv-plan" id="nvplan">${NVI.crown}<div class="t"><b>Plano Premium</b><span>Ativo</span></div></div><button class="nv-out" data-a="logout">${NVI.out2}<span class="t">Sair</span></button>`);
 
 /* ===== EVENTOS ===== */
@@ -1244,6 +1293,56 @@ async function boot(){
   window.addEventListener('online',retry);setInterval(()=>{if(USER&&SB&&(!SYNCED||isDirty())&&document.visibilityState!='hidden')retry()},30000);
   if(RECOVERY&&USER){LM='recover';LMSG=['info','Defina sua nova senha.'];showLogin();return}
   start()}
+
+/* ===== MONERA AI ===== */
+let MONERA_HISTORY=[],MONERA_PENDING=null,MONERA_BUSY=false;
+function moneraScroll(){const el=$('#mai-messages');if(el)el.scrollTop=el.scrollHeight}
+async function moneraSend(raw){
+ const message=String(raw||'').trim();if(!message||MONERA_BUSY)return;
+ if(!SB||!USER){toast('Entre na sua conta para usar o Monera AI.');return}
+ MONERA_HISTORY.push({role:'user',content:message});MONERA_BUSY=true;MONERA_PENDING=null;
+ render();const b=$('#mai-send'),input=$('#monera-ai-input'),err=$('#mai-error');if(b)b.disabled=true;if(input)input.disabled=true;if(err)err.hidden=true;
+ const wait={role:'assistant',content:'Analisando seus dados financeiros…'};MONERA_HISTORY.push(wait);render();
+ try{
+  const history=MONERA_HISTORY.slice(0,-1).slice(-8);
+  const {data,error}=await SB.functions.invoke('monera-ai',{body:{message,history}});
+  if(error)throw error;
+  MONERA_HISTORY.pop();
+  if(!data||!data.reply)throw new Error(data?.error||'Não foi possível obter uma resposta.');
+  MONERA_HISTORY.push({role:'assistant',content:data.reply});
+  if(data.action&&data.action.kind&&data.action.kind!=='none')MONERA_PENDING=data.action;
+ }catch(e){
+  MONERA_HISTORY.pop();
+  const msg=(e&&e.message)||'Falha ao conversar com o assistente.';
+  MONERA_HISTORY.push({role:'assistant',content:'Não consegui concluir sua solicitação agora. Verifique a conexão e tente novamente.'});
+  const box=$('#mai-error');if(box){box.textContent=msg;box.hidden=false}
+ }finally{MONERA_BUSY=false;render();moneraScroll()}
+}
+function moneraConfirm(){
+ const a=MONERA_PENDING;if(!a||!USER)return;
+ if(a.kind==='add_transaction'){
+  const amount=Number(a.amount),date=/^\d{4}-\d{2}-\d{2}$/.test(a.date||'')?a.date:iso(new Date());
+  if(!Number.isFinite(amount)||amount<=0||!a.name){toast('Os dados do lançamento estão incompletos.');return}
+  const income=a.direction==='income';
+  const status=a.status==='pending'?'Pendente':income?'Recebido':'Pago';
+  const tx={id:uid(),type:income?'in':'out',name:String(a.name).slice(0,100),cat:String(a.category||'Outros').slice(0,60),val:r2(amount),date,pay:'Pix',status,note:'Registrado pelo Monera AI'};
+  S.tx.push(stamp(tx));save();MONERA_HISTORY.push({role:'assistant',content:'Lançamento salvo com sua confirmação. Você pode encontrá-lo na área de Transações.'});
+ }else if(a.kind==='add_goal'){
+  const target=Number(a.target);if(!a.name||!Number.isFinite(target)||target<=0){toast('Os dados da meta estão incompletos.');return}
+  const current=Number(a.current)||0,deadline=/^\d{4}-\d{2}-\d{2}$/.test(a.deadline||'')?a.deadline:'';
+  S.goals.push({id:uid(),name:String(a.name).slice(0,100),target:r2(target),current:r2(current),deadline,desc:String(a.description||'Criada pelo Monera AI').slice(0,180)});
+  save();MONERA_HISTORY.push({role:'assistant',content:'Meta criada com sua confirmação. O progresso já pode ser acompanhado na área de Metas.'});
+ }else{toast('Operação não reconhecida.');return}
+ MONERA_PENDING=null;render();moneraScroll();toast('Operação salva no Monera Financy.');
+}
+document.addEventListener('submit',e=>{if(e.target&&e.target.id==='monera-ai-form'){e.preventDefault();const i=$('#monera-ai-input');const v=i?.value||'';if(i)i.value='';moneraSend(v)}});
+document.addEventListener('click',e=>{
+ const p=e.target.closest('[data-moni-prompt]');if(p){moneraSend(p.dataset.moniPrompt);return}
+ if(e.target.closest('[data-moni-confirm]')){moneraConfirm();return}
+ if(e.target.closest('[data-moni-cancel]')){MONERA_PENDING=null;render();return}
+});
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='monera-ai-input'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#monera-ai-form')?.requestSubmit()}});
+
 boot();
 
 </script>
