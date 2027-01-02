@@ -868,7 +868,7 @@ function reports(){const m=stats().m;return{h:`<div class="top"><h1>Relatórios<
     chart('r3',{type:'line',data:{labels:s.lab,datasets:[{label:'Saldo em conta',data:s.keys.map(k=>balOf(S.tx.filter(t=>t.date.slice(0,7)<=k))),borderColor:'#F5F7F8',borderWidth:1.5,backgroundColor:'#F5F7F80d',pointRadius:0,pointHoverRadius:4,fill:true,tension:.35}]}})}}}
 
 /* ===== CONFIGURAÇÕES ===== */
-function settings(){return{h:`<div class="top"><h1>Configurações</h1></div><div class="grid g2e">
+function settings(){return{h:`<div class="top"><h1>Configurações</h1></div>${starterPlanPanel()}<div class="grid g2e">
   ${USER?`<div class="card"><h3>Conta</h3><p class="mu">${esc(USER.email)}</p><p class="mu" style="margin:8px 0">Seus dados ficam salvos na sua conta e acompanham você em qualquer aparelho em que entrar.</p><button class="btn" data-a="logout">Sair da conta</button></div>`:''}
   <div class="card"><h3>Perfil</h3><label class="mu">Seu nome<input id="un" value="${esc(S.user)}" style="display:block;width:100%;margin-top:6px;background:var(--pn2);border:1px solid var(--ln);border-radius:10px;padding:8px 12px"></label></div>
   <div class="card"><h3>Backup</h3><div class="tools"><button class="btn" data-a="expj">Exportar JSON</button><button class="btn" data-a="expc">Exportar CSV</button><button class="btn" data-a="impt">Importar dados</button></div><p class="mu" style="margin-top:10px">${USER?'Seus dados também ficam na nuvem, mas exporte um backup de vez em quando.':'Os dados ficam salvos só neste navegador. Exporte um backup de vez em quando.'}</p></div>
@@ -962,7 +962,14 @@ function doImport(){if(IMPORTING)return;const sel=[...document.querySelectorAll(
   const bad=sel.filter(i=>{const x=P[i];return !dOK(x.date)||!(x.val>0)||!(x.name||'').trim()});
   if(bad.length){bad.forEach(i=>document.querySelectorAll(`#mb [data-e="${i}"]`).forEach(el=>el.setAttribute('aria-invalid','true')));return toast(`Corrija ${bad.length} lançamento(s) com data, descrição ou valor inválido (destacados em vermelho).`)}
   if(!sel.length)return toast('Marque pelo menos um lançamento para importar.');
-  IMPORTING=true;const rows=sel.map(i=>P[i]);
+  const rows=sel.map(i=>P[i]);
+  if(USER&&!hasPremiumPlan()){
+    const month=stats().m,adding=rows.filter(x=>String(x.date||'').slice(0,7)===month).length;
+    if(S.tx.filter(t=>String(t.date||'').slice(0,7)===month).length+adding>100)return toast('O plano Starter permite até 100 lançamentos neste mês. Nenhum lançamento foi importado.');
+    const createsShopeeDebt=rows.some(x=>x.mar&&x.type==='out')&&!S.debts.some(d=>/shopee/i.test(d.name||''));
+    if(createsShopeeDebt&&S.debts.length>=5)return toast('O plano Starter permite até 5 dívidas. Nenhum lançamento foi importado.');
+  }
+  IMPORTING=true;
   const old=S.tx.filter(t=>t.type=='out'&&!t.debt&&live(t)&&isMaree(t.orig||t.name)),newM=rows.filter(x=>x.mar&&x.type=='out');
   const deb=(newM.length||old.length)?shopeeDebt(true):null;let sn=0,ss=0;
   if(deb)old.forEach(t=>{payShopee(t,deb);sn++;ss+=t.val});
@@ -998,9 +1005,18 @@ function starterLimitMessage(kind){
   const labels={tx:'100 lançamentos neste mês',cards:'1 cartão',goals:'3 metas financeiras',debts:'5 dívidas'};
   return 'Limite do plano Starter atingido: '+labels[kind]+'. Seus dados existentes foram preservados. Faça upgrade para continuar adicionando.';
 }
+function starterPlanPanel(){
+  if(!USER)return '';
+  if(hasPremiumPlan())return '<div class="card"><h3>Plano Premium</h3><p class="mu">Sua assinatura está ativa. Os limites do Starter não se aplicam à sua conta.</p></div>';
+  const tx=S.tx.filter(t=>String(t.date||'').slice(0,7)===stats().m).length;
+  const item=(label,used,limit)=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--ln)"><span>'+label+'</span><b>'+used+' / '+limit+'</b></div>';
+  return '<div class="card"><h3>Plano Starter</h3><p class="mu">Limites atuais da sua conta. Seus registros existentes são preservados.</p>'+
+    item('Lançamentos neste mês',tx,100)+item('Cartões',S.cards.length,1)+item('Metas financeiras',S.goals.length,3)+item('Dívidas',S.debts.length,5)+item('Contas financeiras','até 1','')+
+    '<p class="mu" style="margin-top:12px">Relatórios básicos e backup JSON incluídos. Monera AI e exportação CSV avançada disponíveis nos planos pagos.</p></div>';
+}
 function moneraAIView(){
  if(!USER)return {h:`<div class="ai-upgrade"><div class="ai-mark">✦</div><h2>Monera AI</h2><p>Entre na sua conta para usar o assistente financeiro.</p><button class="btn pri" data-a="login">Entrar na conta</button></div>`};
- if(!['monthly','annual','premium','special','free_access'].includes(CURRENT_PLAN))return {h:`<div class="ai-upgrade"><div class="ai-mark">✦</div><span class="pill y">Recurso Premium</span><h2>Desbloqueie o Monera AI</h2><p>Converse com seu assistente financeiro, entenda seus padrões de gastos, acompanhe metas e receba recomendações baseadas nos dados registrados na sua conta.</p><p>Disponível para assinaturas elegíveis Mensal e Anual. O plano Starter continua gratuito, sem acesso à IA.</p><button class="btn pri" data-a="upgrade-ai">Ver planos Premium</button></div>`};
+ if(!hasPremiumPlan())return {h:`<div class="ai-upgrade"><div class="ai-mark">✦</div><span class="pill y">Recurso Premium</span><h2>Desbloqueie o Monera AI</h2><p>Converse com seu assistente financeiro, entenda seus padrões de gastos, acompanhe metas e receba recomendações baseadas nos dados registrados na sua conta.</p><p>Disponível para assinaturas elegíveis Mensal e Anual. O plano Starter continua gratuito, sem acesso à IA.</p><button class="btn pri" data-a="upgrade-ai">Ver planos Premium</button></div>`};
  const messages=AI_HISTORY.length?AI_HISTORY.map(m=>`<div class="ai-msg ${m.role==='user'?'user':'assistant'}"><div class="ai-avatar">${m.role==='user'?'V':'✦'}</div><div class="ai-bubble">${esc(m.content)}</div></div>`).join(''):`<div class="ai-msg assistant"><div class="ai-avatar">✦</div><div class="ai-bubble">Olá! Sou o Monera AI. Posso ajudar você a entender suas receitas, despesas, dívidas, cartões e metas usando os dados registrados no seu Monera Financy.\n\nO que você gostaria de analisar?</div></div>`;
  return {h:`<div class="top"><div><h1>Monera AI</h1><span class="mu">Seu assistente pessoal de organização financeira</span></div><span class="pill g">Premium</span></div><section class="ai-shell"><header class="ai-head"><div class="ai-mark">✦</div><div><h2>Monera AI</h2><p>Análise financeira com base nos dados da sua conta</p></div></header><div class="ai-messages" id="monera-ai-messages">${messages}</div><div class="ai-prompts"><button type="button" data-ai-prompt="Faça um resumo da minha situação financeira.">Resumo financeiro</button><button type="button" data-ai-prompt="Quais são meus maiores gastos e onde posso economizar?">Maiores gastos</button><button type="button" data-ai-prompt="Analise minhas dívidas e sugira uma ordem de organização.">Minhas dívidas</button><button type="button" data-ai-prompt="Como estão minhas metas financeiras?">Minhas metas</button></div><form class="ai-compose" id="monera-ai-form"><textarea id="monera-ai-input" rows="1" maxlength="1500" placeholder="Pergunte sobre suas finanças…" aria-label="Mensagem para Monera AI"></textarea><button id="monera-ai-send" type="submit">Enviar</button></form><div class="ai-foot">A IA pode cometer erros. Confira os valores e decisões antes de agir. Seus dados são consultados somente na sua conta autenticada.</div></section>`,after:()=>{const box=$('#monera-ai-messages');if(box)box.scrollTop=box.scrollHeight;const form=$('#monera-ai-form');if(form)form.onsubmit=sendMoneraAI;}};
 }
@@ -1012,7 +1028,7 @@ document.addEventListener('click',e=>{const p=e.target.closest('[data-ai-prompt]
 
 /* ===== NAVEGAÇÃO / RENDER ===== */
 let V='dashboard';
-function render(){document.body.classList.toggle('nv-home',V=='dashboard');{const e=$('#nvplan');if(e){e.hidden=!USER||!!document.getElementById('billing-gate');const premium=['monthly','annual','premium','special','free_access'].includes(String(CURRENT_PLAN||'starter').toLowerCase());e.innerHTML=(premium?NVI.crown:NVI.user)+'<div class="t"><b>'+(premium?'Plano Premium':'Plano Starter')+'</b><span>Ativo</span></div>'}}document.querySelectorAll('[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v==V));
+function render(){document.body.classList.toggle('nv-home',V=='dashboard');{const e=$('#nvplan');if(e){e.hidden=!USER||!!document.getElementById('billing-gate');const premium=hasPremiumPlan();e.innerHTML=(premium?NVI.crown:NVI.user)+'<div class="t"><b>'+(premium?'Plano Premium':'Plano Starter')+'</b><span>Ativo</span></div>'}}document.querySelectorAll('[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v==V));
   const f=V=='ajuda'?manual():V=='dashboard'?dashboard():V=='relatorios'?reports():V=='config'?settings():V=='monera-ai'?moneraAIView():listView(V);
   $('#main').innerHTML=f.h;f.after&&f.after();updBell();$('#pn').textContent=S.user;$('#av').textContent=(S.user[0]||'V').toUpperCase();$('#pm').textContent=USER?USER.email:'Modo local (sem nuvem)';$('#hb').innerHTML=S.hide?'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl"> Mostrar valores</span>':'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl"> Ocultar valores</span>';$('#hb').setAttribute('aria-label',S.hide?'Mostrar valores':'Ocultar valores')}
 const refresh=()=>V=='dashboard'||!LV[V]?render():(drawRows(),updBell());
