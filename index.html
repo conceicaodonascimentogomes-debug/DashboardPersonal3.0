@@ -680,7 +680,7 @@ async function push(){const u=USER;if(!u||!SB||!SYNCED)return;
     const v=VER,raw=JSON.stringify(S);const {error}=await SB.from('user_data').upsert({user_id:u.id,data:raw,updated_at:new Date().toISOString()});if(error)throw error;
     if(USER!==u)return;LASTSTR=raw;
     if(v===VER){setDirty(false);setSync('☁ Salvo','ok')}else{setSync('Salvando…','w');clearTimeout(PT);PT=setTimeout(push,300)}}
-  catch(e){setSync(syncErr(e),'e')}finally{PUSHING=false}}
+  catch(e){const m=String(e?.message||e?.details||'');const limits={starter_limit_transactions_monthly:'Limite Starter: 100 lançamentos no mês.',starter_limit_cards:'Limite Starter: 1 cartão.',starter_limit_goals:'Limite Starter: 3 metas.',starter_limit_debts:'Limite Starter: 5 dívidas.',starter_limit_accounts:'Limite Starter: 1 conta financeira.'};const hit=Object.keys(limits).find(k=>m.includes(k));if(hit){setSync('Limite do Starter atingido — alterações não sincronizadas.','e');toast(limits[hit]+' Seus dados continuam neste aparelho; faça upgrade ou ajuste os novos registros.')}else setSync(syncErr(e),'e')}finally{PUSHING=false}}
 async function pull(u){const {data,error}=await SB.from('user_data').select('data').eq('user_id',u.id).maybeSingle();if(error)throw error;return data?data.data:null}
 function mergeStates(L,C){const o={...C,...L};COLS.forEach(k=>{const m=new Map();(C[k]||[]).forEach(x=>m.set(x.id,x));(L[k]||[]).forEach(x=>m.set(x.id,x));o[k]=[...m.values()]});o.mg={...(C.mg||{}),...(L.mg||{})};o.del={...(C.del||{}),...(L.del||{})};COLS.forEach(k=>o[k]=o[k].filter(x=>!o.del[x.id]));o.ts=Date.now();return o}
 async function enter(quiet){const u=USER;KEY=KEYB+':'+u.id;S=load();SYNCED=false;VER=0;
@@ -795,6 +795,7 @@ function drawRows(){const c=LV[V];if(!c)return;const v=id=>$(id)?$(id).value:'',
   $('#sum').innerHTML=c.stat(r).map(([l,val,k])=>`<div class="card"><span class="mu">${l}</span><b class="big ${k||''}">${val}</b></div>`).join('');
   $('#rows').innerHTML=r.length?r.map(x=>`<tr>${c.cols.map(f=>`<td data-l="${f[0]}">${f[1](x)}</td>`).join('')}<td class="act"><button class="ib" data-a="edit" data-id="${esc(x.id)}" title="Editar" aria-label="Editar"><svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button><button class="ib" data-a="del" data-id="${esc(x.id)}" title="Excluir" aria-label="Excluir"><svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></td></tr>`).join(''):`<tr><td colspan="12" class="empty">Nada por aqui ainda. Use “Adicionar” para criar o primeiro registro.</td></tr>`;updBell()}
 function openItem(id,t){const c=LV[V],cl=coll(c.k),item=id?S[cl].find(x=>x.id==id):null,sk=cl=='tx'?(item?item.type:(c.k=='all'?t:c.k)):c.k,sc=SC[sk];
+  if(!item){const blocked=starterLimitMessage(cl);if(blocked){toast(blocked);return}}
  const isTx=cl=='tx',val={...(item||sc.d())};if(isTx)val.kind=nature({...val,type:sk});
   form((item?'Editar ':'Novo(a) ')+sc.t.toLowerCase(),sc.f,val,o=>{
     if(isTx){const x={id:uid(),...sc.d(),...item,...o,type:sk};x.isRefund=o.kind==REFL;x.transfer=o.kind==TRF;x.bill=o.kind==BILL;delete x.kind;
@@ -988,6 +989,15 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};if(d.ty!
 
 /* ===== MONERA AI ===== */
 let CURRENT_PLAN='starter',AI_HISTORY=[],AI_BUSY=false;
+const STARTER_LIMITS={tx:100,cards:1,goals:3,debts:5,accounts:1};
+const hasPremiumPlan=()=>['monthly','annual','premium','special','free_access','complimentary'].includes(String(CURRENT_PLAN||'starter').toLowerCase());
+function starterLimitMessage(kind){
+  if(!USER||hasPremiumPlan())return '';
+  const used=kind==='tx'?S.tx.filter(t=>String(t.date||'').slice(0,7)===stats().m).length:(S[kind]||[]).length;
+  const limit=STARTER_LIMITS[kind];if(!limit||used<limit)return '';
+  const labels={tx:'100 lançamentos neste mês',cards:'1 cartão',goals:'3 metas financeiras',debts:'5 dívidas'};
+  return 'Limite do plano Starter atingido: '+labels[kind]+'. Seus dados existentes foram preservados. Faça upgrade para continuar adicionando.';
+}
 function moneraAIView(){
  if(!USER)return {h:`<div class="ai-upgrade"><div class="ai-mark">✦</div><h2>Monera AI</h2><p>Entre na sua conta para usar o assistente financeiro.</p><button class="btn pri" data-a="login">Entrar na conta</button></div>`};
  if(!['monthly','annual','premium','special','free_access'].includes(CURRENT_PLAN))return {h:`<div class="ai-upgrade"><div class="ai-mark">✦</div><span class="pill y">Recurso Premium</span><h2>Desbloqueie o Monera AI</h2><p>Converse com seu assistente financeiro, entenda seus padrões de gastos, acompanhe metas e receba recomendações baseadas nos dados registrados na sua conta.</p><p>Disponível para assinaturas elegíveis Mensal e Anual. O plano Starter continua gratuito, sem acesso à IA.</p><button class="btn pri" data-a="upgrade-ai">Ver planos Premium</button></div>`};
@@ -1037,7 +1047,7 @@ const ACT={
   local:()=>{LOCAL=true;try{localStorage.setItem('kryper-local','1')}catch(e){}start()},
   togcard:()=>{S.incCard=S.incCard===false;save();render()},
   pdf:()=>$('#pdf').click(),doimp:doImport,
-  quick:()=>{const T=['Entrada','Extra','Venda','Saída / pagamento'],cats=[...new Set([...CI,...CO])];
+  quick:()=>{const blocked=starterLimitMessage('tx');if(blocked){toast(blocked);return}const T=['Entrada','Extra','Venda','Saída / pagamento'],cats=[...new Set([...CI,...CO])];
     form('Lançamento rápido',[['tipo','Tipo','select',T],['name','Descrição','text'],['val','Valor (R$)','number'],['date','Data','date'],['cat','Categoria','select',cats],['pay','Forma de pagamento','select',PAY],['st','Situação','select',['Concluído','Pendente']],['note','Observação','text']],{tipo:T[0],date:iso(new Date()),cat:'Extras',pay:PAY[0]},o=>{
       const inc=o.tipo!=='Saída / pagamento',cat=inc?(CI.includes(o.cat)?o.cat:'Extras'):(CO.includes(o.cat)?o.cat:'Outros');
       const x={id:uid(),type:inc?'in':'out',name:o.name,party:inc&&o.tipo!=='Entrada'?o.tipo:'',cat,val:o.val,date:o.date,pay:o.pay,status:o.st=='Pendente'?'Pendente':inc?'Recebido':'Pago',note:o.note};
@@ -1049,7 +1059,7 @@ const ACT={
   range:e=>{RG=e.dataset.r;drawDash()},
   goal:()=>{const m=stats().m;form('Meta de faturamento do mês',[['v','Meta de '+m,'number']],{v:S.mg[m]??S.mg.def},o=>{S.mg[m]=o.v;save();closeM();toast('✓ Meta atualizada');render()})},
   expj:()=>{download('monera-financy.json',JSON.stringify(S,null,2),'application/json');toast('✓ Backup exportado')},
-  expc:()=>{const cell=c=>{let s=String(c??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  expc:()=>{if(USER&&!hasPremiumPlan())return toast('A exportação CSV avançada está disponível nos planos Mensal e Anual. O backup JSON continua disponível no Starter.');const cell=c=>{let s=String(c??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
     const br=v=>r2(v).toFixed(2).replace('.',','),dt=s=>SDATE.test(s||'')?s.split('-').reverse().join('/'):'';
     const rows=[['Data','Tipo','Descrição','Cliente/Fonte','Categoria','Forma de pagamento','Valor (R$)','Status','Observação'],...S.tx.map(t=>[dt(t.date),t.transfer||t.bill||t.isRefund?nature(t):t.type=='in'?'Entrada':'Saída',t.name,t.party||'',t.cat,t.pay||'',br(t.val),t.status,t.note||''])];
     download('transacoes.csv','\ufeff'+rows.map(r=>r.map(cell).join(';')).join('\r\n'),'text/csv;charset=utf-8');toast('✓ CSV exportado')},
@@ -1080,7 +1090,19 @@ $('#imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
     <label style="display:flex;gap:10px;align-items:flex-start;margin:12px 0"><input type="radio" name="imode" value="replace"><span><b>Substituir tudo</b><br><span class="mu">Apaga os dados atuais${USER?' (inclusive na nuvem)':''} e usa só o arquivo. Uma cópia automática dos dados atuais fica guardada.</span></span></label>
     <div class="fa"><button class="btn" data-a="close">Cancelar</button><button class="btn pri" data-a="doimpj">Importar</button></div>`;openM()};
   r.readAsText(f)};
-ACT.doimpj=()=>{if(!IMPD)return;const mode=(document.querySelector('#mb [name=imode]:checked')||{}).value;snapshot('antes de importar backup');
+ACT.doimpj=()=>{if(!IMPD)return;const mode=(document.querySelector('#mb [name=imode]:checked')||{}).value;
+  if(USER&&!hasPremiumPlan()){
+    const target=mode==='replace'?IMPD:mergeImport(IMPD).o,month=stats().m;
+    const newMonth=target.tx.filter(t=>String(t.date||'').slice(0,7)===month).length,oldMonth=S.tx.filter(t=>String(t.date||'').slice(0,7)===month).length;
+    const checks=[
+      [newMonth>100&&newMonth>oldMonth,'O backup ultrapassa o limite de 100 lançamentos no mês para o plano Starter.'],
+      [target.cards.length>1&&target.cards.length>S.cards.length,'O backup ultrapassa o limite de 1 cartão para o plano Starter.'],
+      [target.goals.length>3&&target.goals.length>S.goals.length,'O backup ultrapassa o limite de 3 metas para o plano Starter.'],
+      [target.debts.length>5&&target.debts.length>S.debts.length,'O backup ultrapassa o limite de 5 dívidas para o plano Starter.']
+    ];
+    const blocked=checks.find(x=>x[0]);if(blocked){toast(blocked[1]+' Nenhum dado foi importado.');return}
+  }
+  snapshot('antes de importar backup');
   if(mode=='replace')S={...IMPD,user:IMPD.user||S.user,named:true};else{const m=mergeImport(IMPD);S=m.o;S.named=true}
   IMPD=null;save();closeM();render();toast(mode=='replace'?'✓ Dados substituídos pelo backup':'✓ Backup mesclado com os dados atuais')};
 window.addEventListener('hashchange',route);
