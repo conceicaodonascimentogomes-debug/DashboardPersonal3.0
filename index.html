@@ -1011,7 +1011,7 @@ function starterPlanPanel(){
   const tx=S.tx.filter(t=>String(t.date||'').slice(0,7)===stats().m).length;
   const item=(label,used,limit)=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--ln)"><span>'+label+'</span><b>'+used+' / '+limit+'</b></div>';
   return '<div class="card"><h3>Plano Starter</h3><p class="mu">Limites atuais da sua conta. Seus registros existentes são preservados.</p>'+
-    item('Lançamentos neste mês',tx,100)+item('Cartões',S.cards.length,1)+item('Metas financeiras',S.goals.length,3)+item('Dívidas',S.debts.length,5)+item('Contas financeiras','até 1','')+
+    item('Lançamentos neste mês',tx,100)+item('Cartões',S.cards.length,1)+item('Metas financeiras',S.goals.length,3)+item('Dívidas',S.debts.length,5)+'<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0"><span>Contas financeiras</span><b>limite: '+STARTER_LIMITS.accounts+'</b></div>'+
     '<p class="mu" style="margin-top:12px">Relatórios básicos e backup JSON incluídos. Monera AI e exportação CSV avançada disponíveis nos planos pagos.</p></div>';
 }
 function moneraAIView(){
