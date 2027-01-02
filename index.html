@@ -524,7 +524,7 @@ body.nv-home .nv-head{display:flex!important;flex-direction:column!important;ali
 @media(max-width:700px){.ai-shell{min-height:calc(100dvh - 170px);border-radius:15px}.ai-messages{max-height:none;padding:14px}.ai-msg{max-width:96%}.ai-prompts{padding:0 12px 12px}.ai-compose{padding:10px}.ai-compose button{min-width:68px}.ai-head{padding:15px}}
 
 /* ===== LOGIN CINEMATOGRÁFICO | temas: data-cine-theme="default|mare|noir" em #login ===== */
-#login{--cine-tint:#06351f;--cine-tint-strength:0;--cine-bar:0px;--cine-blur:10px;--cine-slow:.3;--cine-glass:.52;--cine-glass-blur:36px;--cine-gray:0;
+#login{--cine-tint:#06351f;--cine-tint-strength:0;--cine-bar:0px;--cine-blur:10px;--cine-slow:.3;--cine-glass:.52;--cine-glass-blur:36px;--cine-gray:0;--cine-grade:brightness(1.4) contrast(1.08) saturate(1.45);
  background:#000;padding:calc(var(--cine-bar) + 16px) 16px}
 #login[data-cine-theme=mare]{--cine-tint:#1b7c8c;--cine-tint-strength:.35;--cine-glass:.68;--cine-glass-blur:42px}
 #login[data-cine-theme=noir]{--cine-tint:#000;--cine-tint-strength:.35;--cine-bar:13vh;--cine-gray:1}
@@ -533,8 +533,8 @@ body.nv-home .nv-head{display:flex!important;flex-direction:column!important;ali
 #cine .cine-cam{transform:scale(1);opacity:0;transition:transform 2.4s var(--ease),opacity 1.6s ease}
 #login.in .cine-cam{transform:scale(1.07);opacity:1}
 #cine .cine-move{translate:var(--px,0) var(--py,0);transition:translate .6s var(--ease);background:radial-gradient(90% 70% at 70% 20%,#1d5a41,#07120e 70%)}
-#cine video{width:100%;height:100%;object-fit:cover;scale:1.04;filter:blur(0) grayscale(var(--cine-gray)) saturate(1);transition:filter .7s var(--ease)}
-#login:focus-within video{filter:blur(var(--cine-blur)) grayscale(var(--cine-gray)) saturate(1)}
+#cine video{width:100%;height:100%;object-fit:cover;scale:1.04;filter:blur(0) grayscale(var(--cine-gray)) var(--cine-grade);transition:filter .7s var(--ease)}
+#login:focus-within video{filter:blur(var(--cine-blur)) grayscale(var(--cine-gray)) var(--cine-grade)}
 #login.error video{filter:blur(2px) grayscale(1) contrast(1.1);transition-duration:.15s}
 #cine .cine-tint{background:var(--cine-tint);opacity:var(--cine-tint-strength);transition:opacity .8s,background .2s}
 #cine .cine-shade{display:none;transition:opacity .8s}
